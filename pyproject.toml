@@ -1,0 +1,20 @@
+[project]
+name = "ai-interview-coach"
+version = "0.1.0"
+description = "AI-powered voice-based interview coach — FastAPI backend + Streamlit frontend"
+requires-python = ">=3.11"
+
+dependencies = [
+    # Backend
+    "fastapi>=0.111",
+    "uvicorn[standard]>=0.29",
+    "python-multipart>=0.0.9",
+    "pydantic>=2.0",
+    # LLM + STT
+    "openai>=1.0",
+    # Frontend
+    "streamlit>=1.38",
+    "requests>=2.31",
+    # Env
+    "python-dotenv>=1.0",
+]
