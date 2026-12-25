@@ -1,21 +1,15 @@
-"""AI coach: every call to the language model lives here."""
+"""AI coach: the prompts, and what to do with the replies. llm.py talks to the model."""
 
 import json
-import os
 from typing import TypeVar
 
 from fastapi import HTTPException
-from openai import (
-    APIConnectionError,
-    AsyncOpenAI,
-    AuthenticationError,
-    OpenAIError,
-    RateLimitError,
-)
 from pydantic import BaseModel, ValidationError
 
-from . import review
+from . import llm, review
 from .schemas import (
+    CameraComments,
+    CameraRequest,
     EvaluateRequest,
     EvaluateResult,
     FollowUpRequest,
@@ -72,53 +66,15 @@ _SYSTEM = (
     "Reply with a single valid JSON object only."
 )
 
-_client: AsyncOpenAI | None = None
-
-
-def has_key() -> bool:
-    key = os.getenv("OPENAI_API_KEY", "").strip()
-    return bool(key) and key != "sk-..."
-
-
-def get_client() -> AsyncOpenAI:
-    """Create the client on first use, so the app also starts without a key."""
-    global _client
-    if _client is None:
-        _client = AsyncOpenAI(timeout=60)
-    return _client
-
-
-def _http_error(exc: OpenAIError) -> HTTPException:
-    if isinstance(exc, AuthenticationError):
-        detail = "OpenAI rejected the API key. Check OPENAI_API_KEY in your .env file."
-    elif isinstance(exc, RateLimitError):
-        detail = "OpenAI's rate limit or your account quota was reached. Wait a moment and retry."
-    elif isinstance(exc, APIConnectionError):
-        detail = "Could not reach OpenAI. Check your connection and retry."
-    else:
-        detail = f"OpenAI returned an error ({type(exc).__name__}). Please retry."
-    return HTTPException(status_code=502, detail=detail)
-
-
-async def _ask(prompt: str, model_cls: type[T], temperature: float) -> T:
+async def _ask(
+    prompt: str, model_cls: type[T], temperature: float, images: list[str] | None = None
+) -> T:
     """Send a prompt and validate the JSON reply, retrying once if it is malformed."""
+    schema = model_cls.model_json_schema()
     for _ in range(2):
+        reply = await llm.chat(_SYSTEM, prompt, schema, temperature, images)
         try:
-            resp = await get_client().chat.completions.create(
-                model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
-                messages=[
-                    {"role": "system", "content": _SYSTEM},
-                    {"role": "user", "content": prompt},
-                ],
-                temperature=temperature,
-                response_format={"type": "json_object"},
-            )
-        except OpenAIError as exc:
-            raise _http_error(exc) from exc
-        try:
-            return model_cls.model_validate(
-                json.loads(resp.choices[0].message.content or "")
-            )
+            return model_cls.model_validate(json.loads(reply))
         except (ValueError, ValidationError, TypeError):
             continue
     raise HTTPException(502, "The AI returned an unreadable reply. Please retry.")
@@ -191,21 +147,21 @@ What a strong answer covers (never reveal these to the candidate):
 {points}
 
 First list in "covered" the numbers of the points they have clearly explained themselves.
-Set "done" to true if they do not know, or if you would only repeat yourself.
-Otherwise write one short question that builds on something specific they just said: ask for
-a detail, an example, a reason or a trade-off. Do not praise, correct or teach.
+Then write one short question that builds on something specific they just said: ask for a
+detail, an example, a reason or a trade-off. Do not praise, correct or teach, and do not repeat
+a question. Leave it empty only if they say they do not know.
 {STYLE_CONTEXT[req.style]}
 
-JSON format: {{"covered": [1], "done": false, "follow_up": "..."}}""",
+JSON format: {{"covered": [1], "follow_up": "..."}}""",
         _Probe,
         0.4,
     )
-    # Models tend to keep asking, so the server decides when an answer is good enough:
+    # Models judge badly when to stop, so the server decides when an answer is good enough:
     # every key point covered, or all but one when there are four or more.
     total = len(req.key_points)
     covered = len(set(result.covered) & set(range(1, total + 1)))
     enough = total > 0 and covered >= (total - 1 if total >= 4 else total)
-    if result.done or enough or not result.follow_up.strip():
+    if enough or not result.follow_up.strip():
         return FollowUpResponse(done=True)
     return FollowUpResponse(follow_up=result.follow_up)
 
@@ -325,12 +281,22 @@ JSON format:
     )
 
 
-async def transcribe(filename: str, data: bytes, content_type: str) -> str:
-    try:
-        result = await get_client().audio.transcriptions.create(
-            model=os.getenv("OPENAI_TRANSCRIBE_MODEL", "whisper-1"),
-            file=(filename, data, content_type),
-        )
-    except OpenAIError as exc:
-        raise _http_error(exc) from exc
-    return result.text.strip()
+async def camera_comments(req: CameraRequest) -> CameraComments:
+    notes = "\n".join(f"- {n}" for n in req.notes) or "- none"
+    return await _ask(
+        f"""These stills, in order, are from a practice video interview. The candidate asked for
+feedback on how they come across on camera while answering: {req.question}
+
+Already measured, so do not repeat:
+{notes}
+
+Give 2-4 short, practical comments on what is plainly visible and can be changed: framing,
+camera height, lighting, background, posture, hands or distractions. Mention what works too.
+Never comment on or guess at identity, age, gender, ethnicity, attractiveness, body, health,
+disability, religion, emotion, personality or confidence. If a picture is unclear, say so.
+
+JSON format: {{"comments": [{{"topic": "Lighting", "note": "one sentence, addressed to you"}}]}}""",
+        CameraComments,
+        0.3,
+        images=req.frames,
+    )

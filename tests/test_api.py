@@ -1,6 +1,9 @@
 """API tests. No network: the OpenAI client is replaced by a fake."""
 
 import json
+import re
+import subprocess
+import sys
 from types import SimpleNamespace as NS
 
 import httpx
@@ -8,7 +11,7 @@ import openai
 import pytest
 from fastapi.testclient import TestClient
 
-from backend import coach, practice
+from backend import llm, main, practice
 from backend.main import app
 
 http = TestClient(app)
@@ -39,18 +42,13 @@ class FakeOpenAI:
         return NS(text=self._next(kwargs))
 
 
-@pytest.fixture(autouse=True)
-def no_key(monkeypatch):
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-
-
 @pytest.fixture
 def ai(monkeypatch):
     monkeypatch.setenv("OPENAI_API_KEY", "test")
 
     def install(*replies):
         fake = FakeOpenAI(*replies)
-        monkeypatch.setattr(coach, "_client", fake)
+        monkeypatch.setattr(llm, "_client", fake)
         return fake
 
     return install
@@ -227,7 +225,7 @@ def test_ai_conversation_is_passed_on_and_capped(ai):
 
 @pytest.mark.parametrize("covered,done", [([1, 2], False), ([1, 2, 2, 9], False), ([1, 2, 4], True)])
 def test_ai_interviewer_moves_on_once_enough_is_covered(ai, covered, done):
-    ai({"covered": covered, "done": False, "follow_up": "Why?"})
+    ai({"covered": covered, "done": True, "follow_up": "Why?"})  # the model's own "done" is ignored
     assert follow_up(practice.BANK[0], "a", key_points=["p1", "p2", "p3", "p4"])["done"] is done
 
 
@@ -266,6 +264,82 @@ def test_bad_key_is_explained(ai):
     ai(openai.AuthenticationError("no", response=response, body=None))
     r = generate()
     assert r.status_code == 502 and "OPENAI_API_KEY" in r.json()["detail"]
+
+
+@pytest.mark.parametrize("env,sent", [
+    ({}, {"model": "gpt-6-luna", "reasoning_effort": "none", "temperature": 0.3}),
+    ({"OPENAI_MODEL": "gpt-6-luna", "OPENAI_REASONING_EFFORT": "low"}, {"model": "gpt-6-luna", "reasoning_effort": "low"}),
+    ({"OPENAI_MODEL": "other-model"}, {"model": "other-model", "temperature": 0.3}),
+])
+def test_models_are_chosen_by_env(ai, monkeypatch, env, sent):
+    for name in ("OPENAI_MODEL", "OPENAI_REASONING_EFFORT"):
+        monkeypatch.delenv(name, raising=False)
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+    fake = ai(GOOD)
+    evaluate()
+    options = {k: v for k, v in fake.calls[0].items() if k in ("model", "temperature", "reasoning_effort")}
+    assert options == sent
+
+
+JPEG = "data:image/jpeg;base64,/9j/4AAQ"
+
+
+def test_camera_comments_send_only_low_detail_stills(ai):
+    fake = ai({"comments": [{"topic": "Lighting", "note": "Good."}]})
+    r = http.post("/api/camera-comments", json={"frames": [JPEG, JPEG], "question": "q"})
+    assert r.json()["comments"][0]["topic"] == "Lighting"
+    pictures = [c for c in fake.calls[0]["messages"][1]["content"] if c["type"] == "image_url"]
+    assert [p["image_url"]["detail"] for p in pictures] == ["low", "low"]
+
+
+@pytest.mark.parametrize("frames", [[], [JPEG] * 7, ["https://example.com/a.jpg"], ["data:video/mp4;base64,AAAA"]])
+def test_camera_rejects_anything_else(ai, frames):
+    fake = ai()
+    assert http.post("/api/camera-comments", json={"frames": frames}).status_code == 422
+    assert fake.calls == []
+
+
+def test_camera_comments_need_a_key():
+    assert http.post("/api/camera-comments", json={"frames": [JPEG]}).status_code == 503
+
+
+def test_scripts_are_served_as_javascript_even_if_windows_says_otherwise():
+    code = (
+        "import mimetypes; mimetypes.init(); mimetypes.types_map['.js'] = 'text/plain';"
+        "from fastapi.testclient import TestClient; from backend.main import app;"
+        "print(TestClient(app).get('/js/app.js').headers['content-type'])"
+    )
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=30)
+    assert out.stdout.startswith("text/javascript"), out.stderr
+
+
+def test_page_files_share_one_versioned_address():
+    page = http.get("/")
+    assert page.headers["cache-control"] == "no-cache"
+    [script] = re.findall(r'src="(/assets/\w+/js/app\.js)"', page.text)
+    [style] = re.findall(r'href="(/assets/\w+/styles\.css)"', page.text)
+    assert script.split("/")[2] == style.split("/")[2]
+    assert http.get(script).headers["content-type"].startswith("text/javascript")
+    assert http.get(script.replace("app.js", "views/setup.js")).status_code == 200
+
+
+def test_version_changes_when_any_file_does(tmp_path, monkeypatch):
+    (tmp_path / "js").mkdir()
+    (tmp_path / "js" / "a.js").write_text("1")
+    monkeypatch.setattr(main, "WEB_DIR", tmp_path)
+    before = main._version()
+    assert before == main._version()
+    (tmp_path / "js" / "b.js").write_text("2")
+    assert main._version() != before
+
+
+@pytest.mark.parametrize("path", ["/js/app.js", "/styles.css"])
+def test_browsers_always_check_for_updated_files(path):
+    first = http.get(path)
+    assert first.headers["cache-control"] == "no-cache"
+    again = http.get(path, headers={"If-None-Match": first.headers["etag"]})
+    assert again.status_code == 304  # unchanged files are not sent twice
 
 
 def test_transcribe(ai):

@@ -2,6 +2,7 @@
 
 import { api } from '../api.js';
 import { h, toast } from '../dom.js';
+import { aiTag, icon, iconButton, setLabel } from '../icons.js';
 import { blanks, isReady, rebuild } from '../edits.js';
 import { store } from '../store.js';
 import { ring } from './feedback.js';
@@ -10,9 +11,9 @@ const STATUS = [
   ['missing', 'Not in your resume'], ['partial', 'Partly shown'], ['shown', 'Shown'],
 ];
 const ACTIONS = {
-  modify: { tag: 'Change', button: 'Replace in resume' },
-  add: { tag: 'Add', button: 'Add to resume' },
-  remove: { tag: 'Remove', button: 'Remove from resume' },
+  modify: { tag: 'Change', button: 'Replace in resume', icon: 'pencil' },
+  add: { tag: 'Add', button: 'Add to resume', icon: 'plus' },
+  remove: { tag: 'Remove', button: 'Remove from resume', icon: 'minus' },
 };
 const LABEL = 'Score my resume and suggest edits';
 
@@ -22,7 +23,7 @@ const fitLabel = (score) =>
 // `setText` writes to the resume box; `showText` brings it into view.
 export function matchPanel({ setup, mode, isBusy, setText, showText, practise }) {
   const panel = h('section.match', { hidden: true });
-  const button = h('button.btn', { type: 'button', onclick: check }, LABEL);
+  const button = iconButton('btn.gold.big', 'sparkles', LABEL, { onclick: check });
   let latest = 0; // ignores replies about text that has since changed
   let reviewing = false;
 
@@ -37,7 +38,7 @@ export function matchPanel({ setup, mode, isBusy, setText, showText, practise })
     const text = setup.background;
     const body = { jd: setup.jd, background: text };
     button.disabled = true;
-    button.textContent = 'Reading both…';
+    setLabel(button, 'Reading your resume and the job…');
     reviewing = true;
     delete setup.review;
     if (setup.match) show();
@@ -67,7 +68,7 @@ export function matchPanel({ setup, mode, isBusy, setText, showText, practise })
 
   function ready() {
     button.disabled = false;
-    button.textContent = LABEL;
+    setLabel(button, LABEL);
   }
 
   // The job or the whole resume changed, so nothing here applies any more.
@@ -122,7 +123,7 @@ export function matchPanel({ setup, mode, isBusy, setText, showText, practise })
   }
 
   function card(edit) {
-    const { tag, button: label } = ACTIONS[edit.action];
+    const { tag, button: label, icon: mark } = ACTIONS[edit.action];
     const applied = edit.state !== 'open';
     const hint = h('p.hint');
     const describe = () => {
@@ -140,12 +141,12 @@ export function matchPanel({ setup, mode, isBusy, setText, showText, practise })
       'aria-label': `${tag}: new text`, oninput: () => { edit.text = text.value; describe(); save(); },
     });
     return h('li', { class: `edit ${edit.action}${applied ? ' applied' : ''}` },
-      h('p.why', {}, h('b', {}, tag), ` ${edit.reason}`),
+      h('p.why', {}, h('b', {}, icon(mark), tag), ` ${edit.reason}`),
       edit.original && h('del', {}, edit.original),
       text,
       !applied && hint.textContent !== '' && hint,
       h('div.row', {}, applied
-        ? [h('span.applied-tag', {}, '✓ In your resume text'),
+        ? [h('span.applied-tag', {}, icon('check'), 'In your resume text'),
           edit.state === 'applied' && h('button.link', {
             type: 'button', onclick: () => { if (!change([edit], 'open')) toast('This can no longer be undone here.'); },
           }, 'Undo')]
@@ -160,15 +161,15 @@ export function matchPanel({ setup, mode, isBusy, setText, showText, practise })
     if (!review.edits.length) return h('p', {}, 'No edits to suggest. Your resume already reads well for this job.');
     const ready = review.edits.filter(isReady).length;
     return h('div', {},
-      h('h2', {}, 'Improve your resume for this job'),
+      h('h2', {}, 'Improve your resume for this job ', mode === 'ai' && aiTag('AI suggestions')),
       h('p.note', {}, 'Edit any suggestion before you apply it. Never add something you cannot talk about in the interview.'),
-      ready > 1 && h('div.row', {}, h('button.btn.primary', { type: 'button', onclick: applyReady }, `Apply ${ready} ready edits`),
+      ready > 1 && h('div.row', {}, iconButton('btn.primary', 'list-checks', `Apply ${ready} ready edits`, { onclick: applyReady }),
         h('span.note', {}, 'Leaves out edits with blanks or new skills, so you can check those.')),
       h('ul.edits', {}, review.edits.map(card)),
       review.edits.some((e) => e.state !== 'open') && h('div.row', {},
-        h('button.btn.primary', { type: 'button', onclick: download }, 'Download as Word'),
-        h('button.btn', { type: 'button', onclick: copy }, 'Copy text'),
-        h('button.btn', { type: 'button', onclick: showText }, 'See resume text')),
+        iconButton('btn.primary', 'download', 'Download as Word', { onclick: download }),
+        iconButton('btn', 'copy', 'Copy text', { onclick: copy }),
+        iconButton('btn', 'eye', 'See resume text', { onclick: showText })),
       review.edits.some((e) => e.state !== 'open') && h('p.note', {}, 'The Word file has a plain layout. Add your email and phone number back, because they were removed when you uploaded.'));
   }
 
@@ -225,7 +226,7 @@ export function matchPanel({ setup, mode, isBusy, setText, showText, practise })
       m.likely_questions.length > 0 && h('div', {},
         h('h2', {}, 'Be ready for'), h('ul.likely', {}, m.likely_questions.map((x) => h('li', {}, x)))),
       m.focus.length > 0 && h('div.row', {},
-        h('button.btn', { type: 'button', onclick: () => practise(m.focus) }, 'Practise the gaps')),
+        iconButton('btn.primary', 'mic', 'Practise the gaps', { onclick: () => practise(m.focus) })),
       h('p.note', {}, mode === 'ai'
         ? 'This is an AI reading of how your resume matches this post. It can miss things, and it does not predict whether you will get the job.'
         : 'Practice mode looks for skill names and uses general resume rules. It cannot judge how much experience you have.'),

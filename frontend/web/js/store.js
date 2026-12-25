@@ -28,5 +28,8 @@ export const store = {
 
   muted: () => read('muted', false),
   setMuted: (muted) => write('muted', muted),
-  setTheme: (theme) => write('theme', theme),
+  // One choice for the whole app, so resumed and repeated interviews use it too.
+  character: () => read('character', read('setup', {}).character ?? 'maya'),
+  setCharacter: (id) => write('character', id),
+  setTheme: (theme) => write('look', theme),
 };

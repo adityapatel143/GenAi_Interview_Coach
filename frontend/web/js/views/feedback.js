@@ -1,6 +1,8 @@
 // Feedback for one answer. Used after each question and in the final report.
 
 import { h } from '../dom.js';
+import { icon } from '../icons.js';
+import { cameraReview } from './camera-review.js';
 import { DIMENSIONS, band, fillerCount, fullAnswer, markUp, paceLabel, turnsOf, wordCount } from '../analysis.js';
 
 export function ring(score, { digits = 0, outOf = 10, label } = {}) {
@@ -20,14 +22,14 @@ export function bars(rows) {
     h('dd', {}, h('span.bar', { style: { '--w': `${value * 10}%` } }), h('b', {}, value.toFixed(value % 1 ? 1 : 0))))));
 }
 
-const list = (title, items, cls = '') => items.length > 0 &&
-  h('div', { class: `points ${cls}` }, h('h3', {}, title), h('ul', {}, items.map((x) => h('li', {}, x))));
+const list = (name, title, items, cls = '') => items.length > 0 &&
+  h('div', { class: `points ${cls}` }, h('h3', {}, icon(name), title), h('ul', {}, items.map((x) => h('li', {}, x))));
 
 function transcript(a) {
   const has = (kind) => markUp(fullAnswer(a)).some((s) => s.kind === kind);
   const marked = (text) => h('p', {}, markUp(text).map((s) => (s.kind ? h(`mark.${s.kind}`, {}, s.text) : s.text)));
   return h('div.transcript', {},
-    h('h3', {}, 'Your answer'),
+    h('h3', {}, icon('message-circle'), 'Your answer'),
     marked(a.text),
     turnsOf(a).filter((t) => t.answer).map((t) => [h('h3', {}, t.question), marked(t.answer)]),
     (has('filler') || has('signpost')) && h('p.legend', {},
@@ -35,7 +37,7 @@ function transcript(a) {
       has('filler') && h('span', {}, h('mark.filler', {}, 'fillers'), ' are worth pausing instead')));
 }
 
-export function feedbackBody(q, a) {
+export function feedbackBody(q, a, options) {
   const r = a.result;
   const answer = fullAnswer(a);
   const words = wordCount(answer);
@@ -59,9 +61,10 @@ export function feedbackBody(q, a) {
           a.hintsUsed > 0 && `${a.hintsUsed} ${a.hintsUsed === 1 ? 'hint' : 'hints'} used`,
         ].filter(Boolean).join(' · '))),
       checked && h('div', {},
-        list('Covered', r.covered_points, 'yes'),
-        list(a.skipped ? 'A good answer includes' : 'Missed', r.missed_points, 'no'))),
-    h('div.two', {}, list('What worked', r.strengths), list('Improve next', r.improvements)),
+        list('check', 'Covered', r.covered_points, 'yes'),
+        list('circle-alert', a.skipped ? 'A good answer includes' : 'Missed', r.missed_points, 'no'))),
+    h('div.two', {}, list('trophy', 'What worked', r.strengths), list('lightbulb', 'Improve next', r.improvements)),
     !a.skipped && transcript(a),
-    r.model_answer && h('details.model', {}, h('summary', {}, 'See an example answer'), h('p', {}, r.model_answer)));
+    cameraReview(q.question, a, options),
+    r.model_answer && h('details.model', {}, h('summary', {}, icon('sparkles'), 'See an example answer'), h('p', {}, r.model_answer)));
 }

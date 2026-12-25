@@ -1,7 +1,7 @@
 // Run with: node --test tests/*.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { band, fillerCount, fullAnswer, markUp, pace, summarise, toMarkdown, topicScores, turnsOf, weakTopics, wordCount }
+import { band, fillerCount, fullAnswer, markUp, pace, reportData, summarise, topicScores, turnsOf, weakTopics, wordCount }
   from '../frontend/web/js/analysis.js';
 
 const result = (score) => ({
@@ -52,18 +52,32 @@ test('conversations are included, and interviews saved by the old version still 
   for (const a of [now, old]) {
     const s = { ...session, questions: [session.questions[0]], answers: { 0: { ...a, result: result(5) } } };
     assert.equal(summarise(s).fillers, 1);
-    const md = toMarkdown(s);
-    assert.match(md, /Follow-up:\*\* Q1/);
-    assert.doesNotMatch(md, /Q2/);
+    assert.deepEqual(reportData(s, '').questions[0].turns, [{ question: 'Q1', answer: 'um one' }]);
   }
+});
+
+test('questions not reached do not lower the score', () => {
+  const early = { ...session, answers: { 0: { text: 'x', result: result(8) }, 1: { notReached: true, text: '' } } };
+  const s = summarise(early);
+  assert.deepEqual([s.score, s.answered, s.total], [8, 1, 3]);
+  assert.deepEqual(topicScores([early]).map((t) => t.topic), ['SQL']);
+  assert.deepEqual(reportData(early, '').questions.map((q) => q.status), ['scored', 'not_reached', 'not_reached']);
 });
 
 test('band edges', () => {
   assert.deepEqual([8, 7.9, 6, 4, 3.9].map((x) => band(x).key), ['strong', 'good', 'good', 'fair', 'weak']);
 });
 
-test('exports a report', () => {
-  const md = toMarkdown(session);
-  assert.match(md, /Overall: 4\.0 \/ 10/);
-  assert.match(md, /_Skipped\._/);
+test('prepares the PDF report with the same numbers as the page', () => {
+  const data = reportData({ ...session, setup: { level: 'expert', jd: '\nPython developer\nmore' } }, 'Well done.');
+  assert.equal(data.score, summarise(session).score);
+  assert.equal(data.role, 'Python developer');
+  assert.deepEqual(data.questions.map((q) => q.status), ['scored', 'scored', 'passed']);
+  assert.equal(data.questions[0].facts, '2 words, 1 filler');
+});
+
+test('camera notes are included unless the video was deleted', () => {
+  const report = { facing: 72, notes: ['Dark.'], moments: [{ kind: 'gone', at: 65, seconds: 2 }] };
+  const s = { ...session, answers: { 0: { text: 'x', result: result(5), camera: [{ report }, { report, deleted: true }, { report: null }] } } };
+  assert.deepEqual(reportData(s, '').questions[0].camera, ['Facing the screen 72% of the time', 'Dark.', '1:05 Face out of view for 2 seconds']);
 });

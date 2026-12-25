@@ -1,5 +1,6 @@
 import { band, summarise, topicScores, weakTopics } from '../analysis.js';
 import { ask, h, toast } from '../dom.js';
+import { icon, iconButton } from '../icons.js';
 import { createSession } from '../session.js';
 import { store } from '../store.js';
 import { bars } from './feedback.js';
@@ -46,7 +47,7 @@ export function progressView(app) {
   if (!history.length) {
     return { el: h('div.page', {}, h('h1', {}, 'Your progress'),
       h('p.lede', {}, 'Finish an interview and your scores, trends and weak topics will show up here.'),
-      h('div.row', {}, h('button.btn.primary', { type: 'button', onclick: () => app.go('setup') }, 'Set up an interview'))) };
+      h('div.row', {}, iconButton('btn.gold.big', 'mic', 'Start your first interview', { onclick: () => app.go('setup') }))) };
   }
 
   const rows = history.map((session) => ({ session, ...summarise(session) }));
@@ -66,18 +67,22 @@ export function progressView(app) {
     } catch (error) { toast(error.message); button.disabled = false; }
   };
 
+  const stat = (name, value, label) => h('div', {}, h('i.tile-icon', {}, icon(name)), h('b', {}, value), h('span', {}, label));
   return {
     el: h('div.page', {},
       h('h1', {}, 'Your progress'),
-      h('p.lede', {}, `${history.length} ${history.length === 1 ? 'interview' : 'interviews'}, ${answered} ${answered === 1 ? 'answer' : 'answers'}. Best score ${best.toFixed(1)}.`),
-      points.length > 1 && h('section', {}, h('h2.section', {}, 'Score by interview'), trend(points)),
-      h('section', {}, h('h2.section', {}, 'Topics, weakest first'),
+      h('div.stats', {},
+        stat('mic', String(history.length), history.length === 1 ? 'interview' : 'interviews'),
+        stat('message-circle', String(answered), answered === 1 ? 'answer' : 'answers'),
+        stat('trophy', best.toFixed(1), 'best score')),
+      points.length > 1 && h('section.card', {}, h('h2', {}, icon('chart-line'), 'Score by interview'), trend(points)),
+      h('section.card', {}, h('h2', {}, icon('target'), 'Topics, weakest first'),
         bars(topics.map((t) => [t.topic, t.score, `${t.count} asked`])),
-        weak.length > 0 && h('div.row', {}, h('button.btn.primary', { type: 'button', onclick: drill }, `Practise ${weak.join(', ')}`))),
-      h('section', {}, h('h2.section', {}, 'Past interviews'),
+        weak.length > 0 && h('div.row', {}, iconButton('btn.primary', 'sparkles', `Practise ${weak.join(', ')}`, { onclick: drill }))),
+      h('section.card', {}, h('h2', {}, icon('clock'), 'Past interviews'),
         h('ul.past', {}, rows.map((r) => h('li', {}, h('button', { type: 'button', onclick: () => app.go('results', { session: r.session }) },
-          h('span', {}, h('b', {}, day(r.session.startedAt)), ` ${r.session.setup.jd.slice(0, 90)}`),
-          h('span', { class: `badge ${r.scored ? band(r.score).key : 'skipped'}` }, r.scored ? r.score.toFixed(1) : '–')))))),
+          h('span', {}, h('b', {}, day(r.session.startedAt)), r.session.setup.jd.slice(0, 90)),
+          h('span', { class: `badge ${r.scored ? band(r.score).key : 'skipped'}` }, r.scored ? r.score.toFixed(1) : '–'), icon('arrow-right', 'go')))))),
       h('p.note', {}, 'Your history is stored only in this browser. ',
         h('button.link', {
           type: 'button', onclick: async () => {

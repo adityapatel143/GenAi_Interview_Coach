@@ -1,5 +1,7 @@
 // Pure functions: no DOM and no network, so they run under `node --test`.
 
+import { KINDS } from './camera-metrics.js';
+
 const FILLERS = ['um+', 'uh+', 'erm+', 'hmm+', 'you know', 'i mean', 'basically', 'actually',
   'literally', 'sort of', 'kind of'];
 const SIGNPOSTS = ['first', 'firstly', 'second', 'secondly', 'then', 'finally', 'because', 'therefore',
@@ -94,27 +96,48 @@ export function topicScores(sessions) {
 export const weakTopics = (sessions, limit = 3) =>
   topicScores(sessions).filter((t) => t.score < 7).slice(0, limit).map((t) => t.topic);
 
-export function toMarkdown(session) {
+// Everything the PDF shows. The scores come from here, so the PDF always matches the page.
+export function reportData(session, takeaway) {
   const s = summarise(session);
-  const lines = [
-    '# Interview practice report', '',
-    `- Date: ${new Date(session.startedAt).toLocaleString()}`,
-    `- Level: ${session.setup.level}`,
-    `- Overall: ${s.score.toFixed(1)} / 10 (${band(s.score).label})`,
-    `- Scoring: ${session.mode === 'ai' ? 'AI coach' : 'practice mode, rule-based'}`, '',
-  ];
-  session.questions.forEach((q, i) => {
-    const a = session.answers[i] ?? {};
-    lines.push(`## ${i + 1}. ${q.question}`, '');
-    if (!a.result) { lines.push('_Not scored._', ''); return; }
-    lines.push(`**Score:** ${a.result.score} / 10`, '');
-    lines.push(a.skipped ? '_Skipped._' : `**Your answer:** ${a.text}`, '');
-    for (const t of turnsOf(a)) if (t.answer) lines.push(`**Follow-up:** ${t.question}`, '', t.answer, '');
-    lines.push(`**Feedback:** ${a.result.feedback}`, '');
-    for (const [title, list] of [['Strengths', a.result.strengths], ['To improve', a.result.improvements]]) {
-      if (list.length) lines.push(`**${title}**`, '', ...list.map((x) => `- ${x}`), '');
-    }
-    if (a.result.model_answer) lines.push(`**Example answer:** ${a.result.model_answer}`, '');
-  });
-  return lines.join('\n');
+  const moment = (m) => `${Math.floor(m.at / 60)}:${String(m.at % 60).padStart(2, '0')} ${KINDS[m.kind]} for ${m.seconds} seconds`;
+  return {
+    date: new Date(session.startedAt).toLocaleDateString(undefined, { dateStyle: 'long' }),
+    role: session.setup.jd?.trim().split('\n')[0].slice(0, 160) ?? '',
+    level: { fresher: 'New graduate', beginner: '0-1 year', intermediate: '2-4 years', expert: '5+ years' }[session.setup.level] ?? session.setup.level,
+    scoring: session.mode === 'ai' ? 'Scored by the AI coach' : 'Scored by practice-mode rules',
+    answered: s.answered,
+    total: s.total,
+    score: s.scored ? s.score : null,
+    band: s.scored ? band(s.score).label : '',
+    takeaway,
+    dimensions: s.answered ? DIMENSIONS.map(([key, label]) => ({ label, value: s.dimensions[key] })) : [],
+    topics: topicScores([session]).map(({ topic, score }) => ({ label: topic, value: score })),
+    questions: session.questions.map((q, i) => {
+      const a = session.answers[i] ?? {};
+      const r = a.result;
+      const words = wordCount(fullAnswer(a));
+      const fillers = fillerCount(fullAnswer(a));
+      return {
+        number: i + 1,
+        question: q.question,
+        topic: q.topic,
+        status: a.skipped ? 'passed' : r ? 'scored' : a.notReached || !a.text ? 'not_reached' : 'not_scored',
+        score: r?.score ?? 0,
+        answer: a.text ?? '',
+        turns: turnsOf(a).filter((t) => t.answer),
+        facts: a.text ? [`${words} words`, a.wpm && `${a.wpm} words a minute`, `${fillers} ${fillers === 1 ? 'filler' : 'fillers'}`].filter(Boolean).join(', ') : '',
+        feedback: a.skipped ? '' : r?.feedback ?? '',
+        covered: r?.covered_points ?? [],
+        missed: r?.missed_points ?? [],
+        strengths: r?.strengths ?? [],
+        improvements: r?.improvements ?? [],
+        example: r?.model_answer ?? '',
+        camera: (a.camera ?? []).filter((c) => c.report && !c.deleted).flatMap((c) => [
+          c.report.facing !== null && `Facing the screen ${c.report.facing}% of the time`,
+          ...c.report.notes, ...c.report.moments.map(moment),
+          ...(c.comments ?? []).map((x) => `${x.topic}: ${x.note}`),
+        ].filter(Boolean)),
+      };
+    }),
+  };
 }

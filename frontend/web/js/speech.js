@@ -1,19 +1,85 @@
 // Speaking and listening.
 
+import { castVoices, sentences } from './voices.js';
+
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 export const canRecognise = Boolean(Recognition);
 export const canRecord = Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
 
-export function speak(text, onend) {
-  if (!window.speechSynthesis) return;
+export const canSpeak = 'speechSynthesis' in window;
+
+// The interviewers available on this computer. Browsers load voices late, so this can be
+// empty at first; onVoices calls back once they arrive.
+export const interviewers = () => (canSpeak ? castVoices(speechSynthesis.getVoices()) : []);
+export const interviewer = (id) => {
+  const cast = interviewers();
+  return cast.find((c) => c.id === id) ?? cast[0] ?? null;
+};
+export function onVoices(fn) {
+  if (!canSpeak) return () => {};
+  speechSynthesis.addEventListener('voiceschanged', fn);
+  return () => speechSynthesis.removeEventListener('voiceschanged', fn);
+}
+
+let current = null; // the speech in progress: { utterances, timer }
+let interruptedAt = -Infinity;
+
+export function hush() {
+  if (!canSpeak) return;
+  clearTimeout(current?.timer);
+  current = null;
+  if (speechSynthesis.speaking || speechSynthesis.pending) interruptedAt = performance.now();
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'en';
-  u.rate = 0.96;
-  if (onend) u.onend = onend;
+}
+
+// Reads text aloud. onend(played) says whether anything was heard; it is not called if
+// something else interrupts. Browsers sometimes swallow speech without an error, so if
+// nothing starts it tries once more before giving up.
+export function speak(text, characterId, onend, retry = true) {
+  if (!canSpeak) return;
+  hush();
+  const character = interviewer(characterId);
+  let played = false;
+  // Kept on `mine`, because Chrome can drop an utterance that nothing refers to.
+  const mine = { utterances: sentences(text).map((part) => new SpeechSynthesisUtterance(part)) };
+  if (!mine.utterances.length) return;
+  current = mine;
+
+  const finish = () => {
+    if (current !== mine) return;
+    clearTimeout(mine.timer);
+    current = null;
+    if (played || !retry) onend?.(played);
+    else { interruptedAt = performance.now(); speak(text, characterId, onend, false); }
+  };
+  for (const u of mine.utterances) {
+    u.lang = character?.voice.lang ?? 'en-US';
+    if (character) Object.assign(u, { voice: character.voice, rate: character.rate, pitch: character.pitch });
+    u.onstart = () => { played = true; clearTimeout(mine.timer); };
+    u.onerror = finish;
+  }
+  mine.utterances.at(-1).onend = finish;
+
+  const start = () => {
+    speechSynthesis.resume(); // Chrome can be left paused by an earlier page
+    mine.utterances.forEach((u) => speechSynthesis.speak(u));
+    // Voices on this computer start in well under a second; online ones can take longer.
+    mine.timer = setTimeout(finish, character?.voice.localService ? 1500 : 4000);
+  };
+  // Straight after an interruption, Safari swallows the next sentence, so leave a gap.
+  const gap = interruptedAt + 200 - performance.now();
+  if (gap > 0) mine.timer = setTimeout(start, gap); else start();
+}
+
+// Some browsers allow speech only after it has been used during a click. Questions arrive a
+// few seconds after the click on Start, so this says nothing, silently, during the click.
+// Chrome does not need it, and there it can swallow the first question.
+export function allowSpeech() {
+  if (!canSpeak || window.chrome) return;
+  const u = new SpeechSynthesisUtterance(' ');
+  u.volume = 0;
   speechSynthesis.speak(u);
 }
-export const hush = () => window.speechSynthesis?.cancel();
 
 const MIC_ERRORS = {
   NotAllowedError: 'Microphone access is blocked. Allow it in your browser\u2019s address bar, or type your answer.',
@@ -22,6 +88,15 @@ const MIC_ERRORS = {
   'service-not-allowed': 'Speech recognition is unavailable here. You can type your answer.',
   network: 'Speech recognition lost its connection. Your words so far are kept.',
 };
+
+const openMic = () => navigator.mediaDevices.getUserMedia({ audio: true }).catch((e) => {
+  throw new Error(MIC_ERRORS[e.name] ?? 'Could not start the microphone. You can type your answer.');
+});
+
+// Asks for permission ahead of time, then lets go of the microphone.
+export async function checkMic() {
+  (await openMic()).getTracks().forEach((t) => t.stop());
+}
 
 // Records audio for playback and, where supported, transcribes live.
 export class Listener {
@@ -32,9 +107,7 @@ export class Listener {
   }
 
   async start() {
-    this.stream = await navigator.mediaDevices.getUserMedia({ audio: true }).catch((e) => {
-      throw new Error(MIC_ERRORS[e.name] ?? 'Could not start the microphone. You can type your answer.');
-    });
+    this.stream = await openMic();
     if (this.cancelled) { this.#release(); return; }
     this.active = true;
     this.startedAt = Date.now();

@@ -7,6 +7,9 @@ async function send(path, options) {
     throw new Error('Cannot reach the server. Is it still running?');
   }
   if (!response.ok) {
+    if (response.status === 404 || response.status === 405) {
+      throw new Error('The server is running an older version. Restart it, then try again.');
+    }
     const body = await response.json().catch(() => ({}));
     const detail = Array.isArray(body.detail) ? body.detail[0]?.msg : body.detail;
     throw new Error(detail || `The server returned an error (${response.status}).`);
@@ -30,7 +33,9 @@ export const api = {
     const response = await send('/api/resume-docx', json({ text }));
     return response.blob();
   },
+  async reportPdf(data) { return (await send('/api/report-pdf', json(data))).blob(); },
   match: (data) => post('/api/match', data),
+  cameraComments: (data) => post('/api/camera-comments', data),
   evaluate: (data) => post('/api/evaluate', data),
   resume(file) {
     const form = new FormData();

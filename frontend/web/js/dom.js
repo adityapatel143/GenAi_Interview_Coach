@@ -1,7 +1,7 @@
 // Tiny DOM helper. Text is always inserted as text nodes, so answers, job
 // descriptions and AI output can never be interpreted as HTML.
 
-const SVG_TAGS = new Set(['svg', 'path', 'circle', 'line', 'g', 'text', 'rect']);
+const SVG_TAGS = new Set(['svg', 'path', 'circle', 'line', 'g', 'text', 'rect', 'polyline', 'polygon', 'ellipse']);
 
 export function h(spec, props = {}, ...children) {
   const [tag, ...classes] = spec.split('.');
