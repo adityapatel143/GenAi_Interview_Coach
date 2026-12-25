@@ -1,20 +1,30 @@
 [project]
 name = "ai-interview-coach"
-version = "0.1.0"
-description = "AI-powered voice-based interview coach — FastAPI backend + Streamlit frontend"
+version = "0.2.0"
+description = "AI-powered interview coach with voice, camera and resume feedback"
 requires-python = ">=3.11"
 
 dependencies = [
     # Backend
-    "fastapi>=0.111",
-    "uvicorn[standard]>=0.29",
-    "python-multipart>=0.0.9",
-    "pydantic>=2.0",
+    "fastapi>=0.168.4",
+    "uvicorn[standard]>=0.58.0",
+    "python-multipart>=0.0.37",
+    "pydantic>=2.14.4",
+    "pypdf>=7.4.2",
     # LLM + STT
-    "openai>=1.0",
+    "openai>=3.76.1",
+    "httpx>=0.29.0",
     # Frontend
-    "streamlit>=1.38",
-    "requests>=2.31",
+    "streamlit>=1.69.0",
+    "requests>=2.34.2",
     # Env
-    "python-dotenv>=1.0",
+    "python-dotenv>=1.2.4",
+    "reportlab>=5.2.0",
 ]
+
+[dependency-groups]
+dev = ["pytest>=9.2.0"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

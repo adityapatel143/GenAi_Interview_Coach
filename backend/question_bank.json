@@ -1,0 +1,2734 @@
+{
+ "_note": "Question bank for practice mode (no API key). level: 1 fresher/beginner, 2 intermediate, 3 expert. 'match' holds lower-case word prefixes; any one of them ticks off the key point.",
+ "questions": [
+  {
+   "topic": "GenAI & LLMs",
+   "kind": "technical",
+   "level": 1,
+   "question": "What is a large language model, and what is it actually doing when it generates text?",
+   "key_points": [
+    {
+     "point": "Predicts the next token",
+     "match": [
+      "next token",
+      "next word",
+      "predict"
+     ]
+    },
+    {
+     "point": "Trained on large amounts of text",
+     "match": [
+      "trained",
+      "training",
+      "corpus"
+     ]
+    },
+    {
+     "point": "Works on tokens within a context window",
+     "match": [
+      "token",
+      "context window",
+      "context"
+     ]
+    },
+    {
+     "point": "Can produce fluent but wrong output",
+     "match": [
+      "hallucinat",
+      "wrong",
+      "incorrect",
+      "made up",
+      "inaccura"
+     ]
+    }
+   ],
+   "hints": [
+    "Think about the single small step it repeats over and over.",
+    "What limits what it can see, and why can it be confidently wrong?"
+   ],
+   "model_answer": "An LLM is a neural network, usually a transformer, trained on a very large text corpus to predict the next token. It generates text by repeating that step: read the context, produce a probability for each possible token, pick one, append it. It only sees what fits in its context window. Because it optimises for likely text rather than verified facts, it can hallucinate, so important outputs need grounding or checks.",
+   "follow_up": "How does temperature change what it generates?",
+   "id": "bank-1"
+  },
+  {
+   "topic": "GenAI & LLMs",
+   "kind": "technical",
+   "level": 2,
+   "question": "Explain retrieval-augmented generation and walk me through the pipeline you would build.",
+   "key_points": [
+    {
+     "point": "Chunk documents and embed them",
+     "match": [
+      "chunk",
+      "split",
+      "embed"
+     ]
+    },
+    {
+     "point": "Store and search vectors",
+     "match": [
+      "vector",
+      "similarity",
+      "semantic search",
+      "index"
+     ]
+    },
+    {
+     "point": "Put retrieved context in the prompt",
+     "match": [
+      "prompt",
+      "context",
+      "inject",
+      "augment"
+     ]
+    },
+    {
+     "point": "Reduces hallucination or adds fresh/private data",
+     "match": [
+      "hallucinat",
+      "ground",
+      "private",
+      "up to date",
+      "fresh",
+      "current"
+     ]
+    },
+    {
+     "point": "Evaluate retrieval and answers",
+     "match": [
+      "evaluat",
+      "recall",
+      "precision",
+      "rerank",
+      "faithful",
+      "metric"
+     ]
+    }
+   ],
+   "hints": [
+    "Split it into two phases: what happens at indexing time, and at question time.",
+    "How would you know whether retrieval or generation is at fault?"
+   ],
+   "model_answer": "RAG grounds a model in external knowledge. Offline, I split documents into chunks, embed them and store them in a vector index with metadata. At query time I embed the question, retrieve the most similar chunks, optionally rerank them, and put them in the prompt with an instruction to answer only from that context and cite it. It gives access to private and current data and reduces hallucination. I evaluate the two halves separately: recall for retrieval, faithfulness and correctness for the answer.",
+   "follow_up": "Users say the answers are wrong even though the right document is indexed. How do you debug it?",
+   "id": "bank-2"
+  },
+  {
+   "topic": "GenAI & LLMs",
+   "kind": "technical",
+   "level": 2,
+   "question": "When would you choose prompt engineering, RAG, or fine-tuning?",
+   "key_points": [
+    {
+     "point": "Start with prompting because it is cheap",
+     "match": [
+      "prompt"
+     ]
+    },
+    {
+     "point": "RAG when knowledge is missing or changing",
+     "match": [
+      "rag",
+      "retriev",
+      "knowledge",
+      "private data"
+     ]
+    },
+    {
+     "point": "Fine-tuning for behaviour, style or format",
+     "match": [
+      "fine-tun",
+      "fine tun",
+      "style",
+      "format",
+      "behavio",
+      "tone"
+     ]
+    },
+    {
+     "point": "Weigh cost, data and maintenance",
+     "match": [
+      "cost",
+      "latency",
+      "maintain",
+      "labelled",
+      "labeled",
+      "dataset",
+      "examples"
+     ]
+    }
+   ],
+   "hints": [
+    "Is the model missing knowledge, or behaving the wrong way?",
+    "Which one is cheapest to try first?"
+   ],
+   "model_answer": "I start with prompting because it is the fastest and cheapest to iterate on. If the model fails because it lacks knowledge, especially private or changing information, I add RAG. If it has the knowledge but not the behaviour, such as a strict format, tone or narrow task, fine-tuning helps, provided I have good examples and can afford retraining. They combine well, and an evaluation set decides whether each step was worth it.",
+   "follow_up": "How would you prove that fine-tuning was worth the cost?",
+   "id": "bank-3"
+  },
+  {
+   "topic": "GenAI & LLMs",
+   "kind": "technical",
+   "level": 3,
+   "question": "How would you evaluate and monitor an LLM feature in production?",
+   "key_points": [
+    {
+     "point": "Build a golden evaluation set",
+     "match": [
+      "golden",
+      "eval set",
+      "test set",
+      "dataset",
+      "benchmark"
+     ]
+    },
+    {
+     "point": "Combine automatic checks, LLM judges and humans",
+     "match": [
+      "judge",
+      "human",
+      "automat",
+      "rubric"
+     ]
+    },
+    {
+     "point": "Run evals on every prompt or model change",
+     "match": [
+      "regression",
+      "ci",
+      "every change",
+      "before releas",
+      "before deploy"
+     ]
+    },
+    {
+     "point": "Track cost, latency and quality signals live",
+     "match": [
+      "latency",
+      "cost",
+      "feedback",
+      "thumbs",
+      "monitor",
+      "trace"
+     ]
+    },
+    {
+     "point": "Guard against injection and unsafe output",
+     "match": [
+      "injection",
+      "guardrail",
+      "safety",
+      "jailbreak",
+      "moderat"
+     ]
+    }
+   ],
+   "hints": [
+    "Separate what you check before release from what you watch after.",
+    "What would tell you quality dropped when nothing crashed?"
+   ],
+   "model_answer": "Before release I keep a versioned golden set drawn from real usage, including edge cases, and score it with deterministic checks where possible, an LLM judge calibrated against human labels for the rest. It runs in CI on each prompt or model change to catch regressions. In production I trace every request and monitor latency, cost, refusal rate and user feedback, sampling outputs for human review. Guardrails cover prompt injection and unsafe output, and failures feed back into the golden set.",
+   "follow_up": "How do you know you can trust an LLM judge?",
+   "id": "bank-4"
+  },
+  {
+   "topic": "GenAI & LLMs",
+   "kind": "technical",
+   "level": 3,
+   "question": "Design an AI agent that can take actions for a user. What can go wrong and how do you contain it?",
+   "key_points": [
+    {
+     "point": "Model chooses tools in a loop",
+     "match": [
+      "tool",
+      "function call",
+      "loop"
+     ]
+    },
+    {
+     "point": "Least-privilege permissions",
+     "match": [
+      "permission",
+      "least privilege",
+      "least-privilege",
+      "scope",
+      "sandbox",
+      "allowlist"
+     ]
+    },
+    {
+     "point": "Human approval for risky actions",
+     "match": [
+      "approv",
+      "human",
+      "confirm"
+     ]
+    },
+    {
+     "point": "Limits on steps, cost and retries",
+     "match": [
+      "limit",
+      "budget",
+      "max",
+      "timeout",
+      "retry"
+     ]
+    },
+    {
+     "point": "Logging and tests of full trajectories",
+     "match": [
+      "log",
+      "trace",
+      "audit",
+      "eval",
+      "test"
+     ]
+    }
+   ],
+   "hints": [
+    "Describe the basic loop first, then its failure modes.",
+    "Which actions should it never take on its own?"
+   ],
+   "model_answer": "An agent is a model in a loop: it picks a tool, sees the result and continues until done. It can choose the wrong tool, loop forever, or follow malicious text in its inputs. I contain that with least-privilege, narrowly typed tools, human approval for irreversible actions, and hard limits on steps, time and cost. Inputs from outside are treated as data. Every step is traced for audit, and I evaluate whole trajectories, not just final answers.",
+   "follow_up": "Where would you draw the line between a fixed workflow and an agent?",
+   "id": "bank-5"
+  },
+  {
+   "topic": "Machine learning",
+   "kind": "technical",
+   "level": 1,
+   "question": "What is overfitting, and how do you deal with it?",
+   "key_points": [
+    {
+     "point": "Learns noise rather than the pattern",
+     "match": [
+      "noise",
+      "memori",
+      "too closely"
+     ]
+    },
+    {
+     "point": "Good on training data, poor on new data",
+     "match": [
+      "unseen",
+      "test",
+      "validation",
+      "new data",
+      "generali"
+     ]
+    },
+    {
+     "point": "Regularise or simplify",
+     "match": [
+      "regulari",
+      "dropout",
+      "simpl",
+      "early stopping",
+      "prun"
+     ]
+    },
+    {
+     "point": "More data or cross-validation",
+     "match": [
+      "more data",
+      "cross-validation",
+      "cross validation",
+      "augment"
+     ]
+    }
+   ],
+   "hints": [
+    "Compare performance on two different datasets.",
+    "Name two or three practical remedies."
+   ],
+   "model_answer": "Overfitting is when a model learns the noise in its training data instead of the general pattern, so it scores well in training and poorly on unseen data. I detect it by comparing training and validation performance. Remedies include more or augmented data, a simpler model, regularisation or dropout, and early stopping, with cross-validation to get a reliable estimate.",
+   "follow_up": "What does underfitting look like by comparison?",
+   "id": "bank-6"
+  },
+  {
+   "topic": "Machine learning",
+   "kind": "technical",
+   "level": 2,
+   "question": "Your classifier has 98% accuracy but the business says it is useless. What could be happening?",
+   "key_points": [
+    {
+     "point": "Class imbalance",
+     "match": [
+      "imbalanc",
+      "rare",
+      "majority",
+      "skew"
+     ]
+    },
+    {
+     "point": "Use precision, recall or F1",
+     "match": [
+      "precision",
+      "recall",
+      "f1",
+      "auc",
+      "confusion"
+     ]
+    },
+    {
+     "point": "Tie the threshold to error costs",
+     "match": [
+      "threshold",
+      "cost",
+      "false positive",
+      "false negative"
+     ]
+    },
+    {
+     "point": "Check leakage or drift",
+     "match": [
+      "leak",
+      "drift",
+      "distribution",
+      "production data"
+     ]
+    }
+   ],
+   "hints": [
+    "What if only 2% of cases are positive?",
+    "Which kind of mistake is more expensive?"
+   ],
+   "model_answer": "The likeliest cause is class imbalance: if 2% of cases are positive, always predicting negative gives 98% accuracy and finds nothing. I would look at the confusion matrix, precision, recall and the precision-recall curve, then set the threshold from the relative cost of false positives and false negatives. I would also check for leakage and for a mismatch between training and production data.",
+   "follow_up": "For fraud detection, which metric would you optimise and why?",
+   "id": "bank-7"
+  },
+  {
+   "topic": "Machine learning",
+   "kind": "technical",
+   "level": 3,
+   "question": "How would you take a model from notebook to reliable production service?",
+   "key_points": [
+    {
+     "point": "Reproducible, versioned pipeline",
+     "match": [
+      "version",
+      "reproduc",
+      "pipeline",
+      "registry"
+     ]
+    },
+    {
+     "point": "Same features in training and serving",
+     "match": [
+      "feature store",
+      "skew",
+      "same feature",
+      "consistent"
+     ]
+    },
+    {
+     "point": "Safe rollout",
+     "match": [
+      "canary",
+      "shadow",
+      "a/b",
+      "rollback",
+      "gradual"
+     ]
+    },
+    {
+     "point": "Monitor drift and quality",
+     "match": [
+      "drift",
+      "monitor",
+      "alert"
+     ]
+    },
+    {
+     "point": "Retraining plan",
+     "match": [
+      "retrain"
+     ]
+    }
+   ],
+   "hints": [
+    "What must be versioned for you to reproduce last month's model?",
+    "How do you release it without betting everything?"
+   ],
+   "model_answer": "I turn the notebook into a tested pipeline with versioned code, data and model in a registry. Training and serving share the same feature code to avoid skew. I release in shadow mode, then as a canary or A/B test with quick rollback. In production I monitor latency and errors, input drift and delayed quality metrics, and define when retraining is triggered and who approves it.",
+   "follow_up": "Labels arrive 30 days late. How do you spot a quality drop sooner?",
+   "id": "bank-8"
+  },
+  {
+   "topic": "Python",
+   "kind": "technical",
+   "level": 1,
+   "question": "What is the difference between a list and a tuple in Python, and when would you use each?",
+   "key_points": [
+    {
+     "point": "Lists are mutable, tuples are not",
+     "match": [
+      "mutab",
+      "immutab",
+      "change",
+      "modif"
+     ]
+    },
+    {
+     "point": "Tuples can be dictionary keys",
+     "match": [
+      "hash",
+      "key"
+     ]
+    },
+    {
+     "point": "Lists for changing collections",
+     "match": [
+      "append",
+      "grow",
+      "add",
+      "collection",
+      "dynamic"
+     ]
+    },
+    {
+     "point": "Tuples for fixed records",
+     "match": [
+      "fixed",
+      "record",
+      "coordinate",
+      "constant",
+      "return multiple"
+     ]
+    }
+   ],
+   "hints": [
+    "What can you do to one after creating it that you cannot do to the other?",
+    "Which could be used as a dictionary key?"
+   ],
+   "model_answer": "Both are ordered sequences, but a list is mutable and a tuple is immutable. I use a list for a collection that grows or changes, such as items in a basket. I use a tuple for a fixed record, such as coordinates or multiple return values. A tuple of hashable values is itself hashable, so it can be a dictionary key.",
+   "follow_up": "If a tuple contains a list, can that list change?",
+   "id": "bank-9"
+  },
+  {
+   "topic": "Python",
+   "kind": "technical",
+   "level": 2,
+   "question": "What are decorators and generators? Give a practical use for each.",
+   "key_points": [
+    {
+     "point": "Decorator wraps a function to add behaviour",
+     "match": [
+      "wrap",
+      "decorat"
+     ]
+    },
+    {
+     "point": "Uses such as logging, caching, auth, retries",
+     "match": [
+      "log",
+      "cach",
+      "auth",
+      "retry",
+      "timing"
+     ]
+    },
+    {
+     "point": "Generator yields values lazily",
+     "match": [
+      "yield",
+      "lazy",
+      "one at a time",
+      "on demand"
+     ]
+    },
+    {
+     "point": "Saves memory on large or streaming data",
+     "match": [
+      "memory",
+      "large",
+      "stream",
+      "file"
+     ]
+    }
+   ],
+   "hints": [
+    "One changes how a function behaves; the other changes how values are produced.",
+    "Think about a file too large for memory."
+   ],
+   "model_answer": "A decorator takes a function and returns a wrapped version, adding behaviour without editing it. I use them for logging, caching, authentication or retries, with functools.wraps to keep metadata. A generator uses yield to produce values lazily, one at a time, so I can process a huge log file or a stream with almost constant memory.",
+   "follow_up": "How would you write a decorator that accepts arguments?",
+   "id": "bank-10"
+  },
+  {
+   "topic": "Python",
+   "kind": "technical",
+   "level": 2,
+   "question": "Explain the GIL. How do you choose between threads, processes and asyncio?",
+   "key_points": [
+    {
+     "point": "One thread runs Python bytecode at a time",
+     "match": [
+      "one thread",
+      "single thread",
+      "bytecode",
+      "at a time"
+     ]
+    },
+    {
+     "point": "Threads or asyncio for I/O-bound work",
+     "match": [
+      "i/o",
+      "io bound",
+      "io-bound",
+      "network",
+      "waiting"
+     ]
+    },
+    {
+     "point": "Processes for CPU-bound work",
+     "match": [
+      "process",
+      "cpu"
+     ]
+    },
+    {
+     "point": "Asyncio scales to many connections with cooperative code",
+     "match": [
+      "async",
+      "await",
+      "event loop",
+      "concurren"
+     ]
+    }
+   ],
+   "hints": [
+    "Is the program waiting or computing?",
+    "What happens if you block the event loop?"
+   ],
+   "model_answer": "In standard CPython the global interpreter lock lets only one thread execute Python bytecode at a time. It is released while waiting on I/O, so threads still help I/O-bound work. For CPU-bound work I use multiple processes or native libraries. Asyncio suits large numbers of concurrent connections in one thread, but a blocking call stalls the event loop, so libraries must be async too.",
+   "follow_up": "What happens if you call a slow blocking function in an async endpoint?",
+   "id": "bank-11"
+  },
+  {
+   "topic": "Python",
+   "kind": "technical",
+   "level": 3,
+   "question": "A Python service's memory keeps growing until it is killed. How do you investigate?",
+   "key_points": [
+    {
+     "point": "Confirm and reproduce with metrics",
+     "match": [
+      "metric",
+      "reproduc",
+      "graph",
+      "monitor",
+      "load test"
+     ]
+    },
+    {
+     "point": "Compare snapshots with a profiler",
+     "match": [
+      "tracemalloc",
+      "profil",
+      "snapshot",
+      "memray",
+      "objgraph"
+     ]
+    },
+    {
+     "point": "Suspect caches, globals and lingering references",
+     "match": [
+      "cache",
+      "global",
+      "reference",
+      "closure",
+      "listener"
+     ]
+    },
+    {
+     "point": "Fix, verify and add an alert",
+     "match": [
+      "alert",
+      "bound",
+      "limit",
+      "verify",
+      "test",
+      "lru"
+     ]
+    }
+   ],
+   "hints": [
+    "Does the growth follow time, or traffic?",
+    "What do you compare to see which objects accumulate?"
+   ],
+   "model_answer": "First I confirm the pattern: does memory rise with traffic, a specific endpoint or time? I reproduce it under load and compare tracemalloc or memray snapshots to see which allocations accumulate. Usual causes are unbounded caches, module-level collections, lingering references and native extensions. I fix the cause, for example by bounding the cache, verify with the same load test, and add a memory alert.",
+   "follow_up": "What would you do to keep the service up while you investigate?",
+   "id": "bank-12"
+  },
+  {
+   "topic": "Frontend & JavaScript",
+   "kind": "technical",
+   "level": 1,
+   "question": "What is the difference between let, const and var in JavaScript?",
+   "key_points": [
+    {
+     "point": "var is function-scoped, let/const block-scoped",
+     "match": [
+      "scope",
+      "block"
+     ]
+    },
+    {
+     "point": "const cannot be reassigned",
+     "match": [
+      "reassign",
+      "constant",
+      "cannot change"
+     ]
+    },
+    {
+     "point": "Hoisting differs",
+     "match": [
+      "hoist",
+      "temporal",
+      "undefined"
+     ]
+    },
+    {
+     "point": "Prefer const, then let",
+     "match": [
+      "prefer",
+      "default",
+      "avoid var"
+     ]
+    }
+   ],
+   "hints": [
+    "Where can each variable be seen?",
+    "Does const make an object unchangeable?"
+   ],
+   "model_answer": "var is function-scoped and hoisted with the value undefined, which causes surprising bugs. let and const are block-scoped and cannot be used before their declaration. const prevents reassignment, although an object it refers to can still be mutated. I default to const, use let when I need to reassign, and avoid var.",
+   "follow_up": "What does a loop with var and setTimeout print, and why?",
+   "id": "bank-13"
+  },
+  {
+   "topic": "Frontend & JavaScript",
+   "kind": "technical",
+   "level": 2,
+   "question": "A React page feels slow. How do you find the cause and fix it?",
+   "key_points": [
+    {
+     "point": "Measure with a profiler first",
+     "match": [
+      "profil",
+      "measure",
+      "devtools",
+      "lighthouse"
+     ]
+    },
+    {
+     "point": "Look for unnecessary re-renders",
+     "match": [
+      "re-render",
+      "rerender",
+      "render"
+     ]
+    },
+    {
+     "point": "Memoise or move state down",
+     "match": [
+      "memo",
+      "usecallback",
+      "usememo",
+      "state"
+     ]
+    },
+    {
+     "point": "Virtualise lists and split code",
+     "match": [
+      "virtuali",
+      "lazy",
+      "split",
+      "bundle",
+      "pagina"
+     ]
+    }
+   ],
+   "hints": [
+    "What do you do before changing any code?",
+    "Separate slow loading from slow interaction."
+   ],
+   "model_answer": "I measure first. If loading is slow, I check bundle size, network waterfalls and images, then use code splitting and lazy loading. If interaction is slow, the React profiler shows which components re-render and why. I move state closer to where it is used, memoise expensive components where it measurably helps, and virtualise long lists. Then I measure again.",
+   "follow_up": "When can memoisation make things worse?",
+   "id": "bank-14"
+  },
+  {
+   "topic": "Frontend & JavaScript",
+   "kind": "technical",
+   "level": 2,
+   "question": "Explain the JavaScript event loop. Why does a promise callback run before a setTimeout of zero?",
+   "key_points": [
+    {
+     "point": "Single thread with a call stack",
+     "match": [
+      "single",
+      "stack"
+     ]
+    },
+    {
+     "point": "Queue of tasks",
+     "match": [
+      "queue",
+      "task",
+      "callback"
+     ]
+    },
+    {
+     "point": "Microtasks run before the next task",
+     "match": [
+      "microtask",
+      "promise",
+      "before the next"
+     ]
+    },
+    {
+     "point": "Long work blocks rendering",
+     "match": [
+      "block",
+      "freeze",
+      "render",
+      "worker"
+     ]
+    }
+   ],
+   "hints": [
+    "There is more than one queue.",
+    "What must be empty before a queued callback runs?"
+   ],
+   "model_answer": "JavaScript runs on a single thread with one call stack. When the stack is empty, the event loop first drains the microtask queue, which holds promise callbacks, and then takes one task from the task queue, which holds timers and events. So a resolved promise runs before setTimeout zero. Long synchronous work blocks both and freezes the page, so I split it up or use a web worker.",
+   "follow_up": "How could microtasks starve rendering?",
+   "id": "bank-15"
+  },
+  {
+   "topic": "Frontend & JavaScript",
+   "kind": "technical",
+   "level": 3,
+   "question": "How would you structure state and data fetching in a large frontend application?",
+   "key_points": [
+    {
+     "point": "Separate server state from UI state",
+     "match": [
+      "server state",
+      "ui state",
+      "local state"
+     ]
+    },
+    {
+     "point": "Cache and invalidate server data",
+     "match": [
+      "cache",
+      "invalidat",
+      "stale",
+      "react query",
+      "swr"
+     ]
+    },
+    {
+     "point": "Keep state close to where it is used",
+     "match": [
+      "local",
+      "close",
+      "colocat",
+      "lift"
+     ]
+    },
+    {
+     "point": "Handle loading, errors and optimistic updates",
+     "match": [
+      "loading",
+      "error",
+      "optimistic",
+      "retry"
+     ]
+    },
+    {
+     "point": "Team boundaries and types",
+     "match": [
+      "type",
+      "module",
+      "boundar",
+      "feature"
+     ]
+    }
+   ],
+   "hints": [
+    "Not all state is the same kind. How would you classify it?",
+    "What happens after a mutation?"
+   ],
+   "model_answer": "I separate server state from UI state. Server data lives in a query cache that handles deduplication, staleness and invalidation after mutations, with explicit loading and error states. UI state stays as local as possible, URL-worthy state goes in the URL, and only truly shared client state goes in a global store. I organise code by feature with typed API contracts so teams can change modules independently.",
+   "follow_up": "When would you roll back an optimistic update, and how should that look?",
+   "id": "bank-16"
+  },
+  {
+   "topic": "SQL & databases",
+   "kind": "technical",
+   "level": 1,
+   "question": "What is the difference between an INNER JOIN and a LEFT JOIN?",
+   "key_points": [
+    {
+     "point": "INNER keeps only matching rows",
+     "match": [
+      "match",
+      "both"
+     ]
+    },
+    {
+     "point": "LEFT keeps every row from the left table",
+     "match": [
+      "all rows",
+      "every row",
+      "left table",
+      "all the rows"
+     ]
+    },
+    {
+     "point": "Missing matches become NULL",
+     "match": [
+      "null"
+     ]
+    },
+    {
+     "point": "A practical example",
+     "match": [
+      "example",
+      "customer",
+      "order",
+      "user"
+     ]
+    }
+   ],
+   "hints": [
+    "Imagine customers, some of whom never ordered.",
+    "What fills the columns when there is no match?"
+   ],
+   "model_answer": "An INNER JOIN returns only rows with a match in both tables. A LEFT JOIN returns every row from the left table and fills the right table's columns with NULL when there is no match. For example, an inner join of customers and orders lists customers who ordered; a left join lists all customers, and filtering for NULL finds those who never ordered.",
+   "follow_up": "What happens to a LEFT JOIN if you filter the right table in the WHERE clause?",
+   "id": "bank-17"
+  },
+  {
+   "topic": "SQL & databases",
+   "kind": "technical",
+   "level": 2,
+   "question": "A query that used to be fast now takes 30 seconds. How do you diagnose it?",
+   "key_points": [
+    {
+     "point": "Read the execution plan",
+     "match": [
+      "explain",
+      "execution plan",
+      "query plan"
+     ]
+    },
+    {
+     "point": "Check indexes and full scans",
+     "match": [
+      "index",
+      "scan"
+     ]
+    },
+    {
+     "point": "Consider data growth, stale statistics or locks",
+     "match": [
+      "statistic",
+      "grow",
+      "lock",
+      "more data"
+     ]
+    },
+    {
+     "point": "Rewrite the query and verify",
+     "match": [
+      "rewrite",
+      "select only",
+      "pagina",
+      "verify",
+      "measure",
+      "test"
+     ]
+    }
+   ],
+   "hints": [
+    "What tool shows how the database runs the query?",
+    "What might have changed if the query did not?"
+   ],
+   "model_answer": "I run EXPLAIN ANALYZE and compare estimated with actual rows. I look for full scans, missing or unused indexes, poor join order and sorts spilling to disk. As the query has not changed, I also check data growth, stale statistics and lock contention. The fix may be a composite index, refreshed statistics or a rewrite. I verify on realistic data and check the effect on writes.",
+   "follow_up": "Why not simply add an index on every column?",
+   "id": "bank-18"
+  },
+  {
+   "topic": "SQL & databases",
+   "kind": "technical",
+   "level": 2,
+   "question": "What do ACID transactions guarantee, and what are isolation levels for?",
+   "key_points": [
+    {
+     "point": "All-or-nothing changes",
+     "match": [
+      "atomic",
+      "all or nothing",
+      "all-or-nothing"
+     ]
+    },
+    {
+     "point": "Consistency and durability",
+     "match": [
+      "consisten",
+      "durab"
+     ]
+    },
+    {
+     "point": "Isolation controls what concurrent transactions see",
+     "match": [
+      "isolat",
+      "concurren",
+      "dirty",
+      "phantom"
+     ]
+    },
+    {
+     "point": "Stricter isolation costs throughput",
+     "match": [
+      "performance",
+      "throughput",
+      "trade",
+      "lock",
+      "slower"
+     ]
+    }
+   ],
+   "hints": [
+    "Use a bank transfer as your example.",
+    "What can go wrong when two transactions overlap?"
+   ],
+   "model_answer": "ACID means a transaction is atomic, keeps the database consistent, is isolated from others, and is durable once committed. In a bank transfer, both the debit and credit happen or neither does. Isolation levels control which concurrency anomalies are allowed, such as dirty reads, non-repeatable reads and phantoms. Stricter levels are safer but bring more locking or retries, so I choose according to the risk.",
+   "follow_up": "How would you prevent two people booking the last seat?",
+   "id": "bank-19"
+  },
+  {
+   "topic": "SQL & databases",
+   "kind": "technical",
+   "level": 3,
+   "question": "How do you decide between a relational and a NoSQL database, and how do you scale either one?",
+   "key_points": [
+    {
+     "point": "Start from access patterns",
+     "match": [
+      "access pattern",
+      "query",
+      "queries",
+      "workload"
+     ]
+    },
+    {
+     "point": "Relational for joins and strong consistency",
+     "match": [
+      "join",
+      "consisten",
+      "transaction",
+      "relational"
+     ]
+    },
+    {
+     "point": "NoSQL for flexible schema or huge write scale",
+     "match": [
+      "schema",
+      "document",
+      "key-value",
+      "write",
+      "horizontal"
+     ]
+    },
+    {
+     "point": "Replicas, partitioning and caching",
+     "match": [
+      "replica",
+      "shard",
+      "partition",
+      "cach"
+     ]
+    },
+    {
+     "point": "Name the trade-offs",
+     "match": [
+      "trade",
+      "cap",
+      "eventual"
+     ]
+    }
+   ],
+   "hints": [
+    "Which queries will run most often?",
+    "Scaling reads and scaling writes are different problems."
+   ],
+   "model_answer": "I start with access patterns, consistency needs and scale. I default to relational because joins, constraints and transactions keep data correct. A document or key-value store makes sense for known access patterns at very high write volume or for flexible schemas, accepting duplication and often eventual consistency. Reads scale with indexes, caching and replicas; writes with partitioning, where the shard key matters most because hot keys undo the benefit.",
+   "follow_up": "How do you migrate a live system to a new shard key?",
+   "id": "bank-20"
+  },
+  {
+   "topic": "Backend & APIs",
+   "kind": "technical",
+   "level": 1,
+   "question": "What makes an API RESTful, and what do the main HTTP methods do?",
+   "key_points": [
+    {
+     "point": "Resources identified by URLs",
+     "match": [
+      "resource",
+      "url",
+      "endpoint"
+     ]
+    },
+    {
+     "point": "GET, POST, PUT/PATCH, DELETE",
+     "match": [
+      "get",
+      "post",
+      "put",
+      "patch",
+      "delete"
+     ]
+    },
+    {
+     "point": "Stateless requests",
+     "match": [
+      "stateless",
+      "no session"
+     ]
+    },
+    {
+     "point": "Meaningful status codes",
+     "match": [
+      "status",
+      "404",
+      "200",
+      "201"
+     ]
+    }
+   ],
+   "hints": [
+    "Think nouns and verbs.",
+    "How does the client learn whether it worked?"
+   ],
+   "model_answer": "A RESTful API models resources identified by URLs and acts on them with standard HTTP methods: GET reads, POST creates, PUT replaces, PATCH updates part, DELETE removes. Each request is stateless and carries everything needed. Status codes communicate the result, such as 200, 201, 400 or 404.",
+   "follow_up": "What is the difference between a 401 and a 403?",
+   "id": "bank-21"
+  },
+  {
+   "topic": "Backend & APIs",
+   "kind": "technical",
+   "level": 2,
+   "question": "How would you make a payment endpoint safe to retry?",
+   "key_points": [
+    {
+     "point": "Idempotency key",
+     "match": [
+      "idempoten"
+     ]
+    },
+    {
+     "point": "Store the key with its result",
+     "match": [
+      "store",
+      "record",
+      "save",
+      "database"
+     ]
+    },
+    {
+     "point": "Unique constraint or transaction for concurrent retries",
+     "match": [
+      "unique",
+      "transaction",
+      "lock",
+      "race",
+      "concurren"
+     ]
+    },
+    {
+     "point": "Return the original response on retry",
+     "match": [
+      "same response",
+      "original",
+      "return"
+     ]
+    }
+   ],
+   "hints": [
+    "The client timed out. Did the payment happen?",
+    "What could the client send to identify the attempt?"
+   ],
+   "model_answer": "The client sends an idempotency key for each logical payment. The server stores the key with a request fingerprint and the outcome, using a unique constraint so concurrent retries cannot both charge. A repeated request with the same key returns the original response. The key is also passed to the payment provider, and a reconciliation job resolves attempts left in an unknown state.",
+   "follow_up": "The server crashes after charging but before saving. What now?",
+   "id": "bank-22"
+  },
+  {
+   "topic": "Backend & APIs",
+   "kind": "technical",
+   "level": 2,
+   "question": "How do authentication and authorisation differ, and how would you secure a web API?",
+   "key_points": [
+    {
+     "point": "Authentication is who, authorisation is what",
+     "match": [
+      "who you are",
+      "who the",
+      "identity",
+      "allowed",
+      "permission"
+     ]
+    },
+    {
+     "point": "Tokens or sessions with expiry",
+     "match": [
+      "token",
+      "jwt",
+      "session",
+      "oauth",
+      "expir"
+     ]
+    },
+    {
+     "point": "Check permissions on every resource server-side",
+     "match": [
+      "role",
+      "every request",
+      "server",
+      "resource",
+      "owner"
+     ]
+    },
+    {
+     "point": "Validate input, use HTTPS, rate-limit",
+     "match": [
+      "https",
+      "validat",
+      "rate limit",
+      "rate-limit",
+      "tls"
+     ]
+    }
+   ],
+   "hints": [
+    "One happens before the other.",
+    "What stops user A from reading user B's record?"
+   ],
+   "model_answer": "Authentication establishes who the caller is; authorisation decides what they may do. I use a standard such as OAuth with short-lived tokens or secure sessions, and check permissions on the server for each resource, because broken object-level access is a very common flaw. Around that I add HTTPS, input validation, rate limiting, secret management and audit logs.",
+   "follow_up": "How do you revoke a JWT before it expires?",
+   "id": "bank-23"
+  },
+  {
+   "topic": "Backend & APIs",
+   "kind": "technical",
+   "level": 3,
+   "question": "When would you split a monolith into microservices, and how would you do it safely?",
+   "key_points": [
+    {
+     "point": "Split for team or scaling reasons, not fashion",
+     "match": [
+      "team",
+      "scal",
+      "independent"
+     ]
+    },
+    {
+     "point": "Boundaries around business domains",
+     "match": [
+      "domain",
+      "bounded",
+      "boundar",
+      "business"
+     ]
+    },
+    {
+     "point": "Extract gradually",
+     "match": [
+      "gradual",
+      "strangler",
+      "incremental",
+      "one at a time"
+     ]
+    },
+    {
+     "point": "Deal with distributed data and failure",
+     "match": [
+      "eventual",
+      "saga",
+      "network",
+      "failure",
+      "distributed",
+      "consisten"
+     ]
+    },
+    {
+     "point": "Needs observability and deployment maturity",
+     "match": [
+      "observab",
+      "tracing",
+      "monitor",
+      "ci/cd",
+      "deploy"
+     ]
+    }
+   ],
+   "hints": [
+    "What problem must exist before this is worth it?",
+    "What becomes harder afterwards?"
+   ],
+   "model_answer": "I split only for a real problem: teams blocking each other or parts needing very different scaling. I first make the monolith modular around business domains, then extract one service at a time with the strangler pattern, routing traffic gradually. Each service owns its data, so I plan for eventual consistency, sagas, timeouts and retries. Without solid CI/CD and tracing, I would stay with the modular monolith.",
+   "follow_up": "How would you know the split was a mistake?",
+   "id": "bank-24"
+  },
+  {
+   "topic": "Cloud & DevOps",
+   "kind": "technical",
+   "level": 1,
+   "question": "What is a container, and how does it differ from a virtual machine?",
+   "key_points": [
+    {
+     "point": "Packages app with its dependencies",
+     "match": [
+      "package",
+      "dependenc",
+      "bundle"
+     ]
+    },
+    {
+     "point": "Shares the host kernel",
+     "match": [
+      "kernel",
+      "host",
+      "share"
+     ]
+    },
+    {
+     "point": "VM includes a full guest OS",
+     "match": [
+      "guest",
+      "full operating",
+      "own os",
+      "own operating",
+      "hypervisor"
+     ]
+    },
+    {
+     "point": "Lighter, faster and consistent across environments",
+     "match": [
+      "light",
+      "fast",
+      "same",
+      "consistent",
+      "portable"
+     ]
+    }
+   ],
+   "hints": [
+    "What do containers on one machine share?",
+    "Which problem does 'works on my machine' describe?"
+   ],
+   "model_answer": "A container packages an application with its dependencies so it runs the same everywhere. Containers share the host's kernel and are isolated processes, so they are small and start in seconds. A virtual machine runs a full guest operating system on a hypervisor, which is heavier but gives stronger isolation.",
+   "follow_up": "How would you make a Docker image smaller?",
+   "id": "bank-25"
+  },
+  {
+   "topic": "Cloud & DevOps",
+   "kind": "technical",
+   "level": 2,
+   "question": "Describe the CI/CD pipeline you would set up for a web service.",
+   "key_points": [
+    {
+     "point": "Automated tests and linting on each change",
+     "match": [
+      "test",
+      "lint"
+     ]
+    },
+    {
+     "point": "Build one versioned artefact",
+     "match": [
+      "build",
+      "artifact",
+      "artefact",
+      "image",
+      "version"
+     ]
+    },
+    {
+     "point": "Promote through staging",
+     "match": [
+      "staging",
+      "environment",
+      "promot"
+     ]
+    },
+    {
+     "point": "Safe deployment and rollback",
+     "match": [
+      "rollback",
+      "canary",
+      "blue",
+      "rolling"
+     ]
+    },
+    {
+     "point": "Security scans and secrets handling",
+     "match": [
+      "secret",
+      "scan",
+      "vulnerab",
+      "security"
+     ]
+    }
+   ],
+   "hints": [
+    "Follow a single commit from laptop to production.",
+    "What happens when the deployment goes wrong?"
+   ],
+   "model_answer": "Every pull request runs linting, tests and security scans. Merging builds one versioned image, which is promoted unchanged through staging to production, with secrets injected from a manager. Production uses a rolling or canary release with health checks and automatic rollback. Database migrations stay backward compatible so a rollback is always possible.",
+   "follow_up": "How do you handle a database migration in that pipeline?",
+   "id": "bank-26"
+  },
+  {
+   "topic": "Cloud & DevOps",
+   "kind": "technical",
+   "level": 2,
+   "question": "Production is down. Walk me through how you respond.",
+   "key_points": [
+    {
+     "point": "Assess impact and communicate",
+     "match": [
+      "impact",
+      "communicat",
+      "status",
+      "notify",
+      "severity"
+     ]
+    },
+    {
+     "point": "Mitigate first, such as rolling back",
+     "match": [
+      "mitigat",
+      "rollback",
+      "roll back",
+      "restore"
+     ]
+    },
+    {
+     "point": "Use metrics, logs and recent changes",
+     "match": [
+      "log",
+      "metric",
+      "recent change",
+      "trace",
+      "dashboard"
+     ]
+    },
+    {
+     "point": "Blameless postmortem with follow-ups",
+     "match": [
+      "postmortem",
+      "post-mortem",
+      "root cause",
+      "blameless",
+      "prevent"
+     ]
+    }
+   ],
+   "hints": [
+    "Restoring service and finding the cause are different goals.",
+    "Who needs to hear from you, and when?"
+   ],
+   "model_answer": "I assess impact, declare the incident, and assign a lead and a communicator. The priority is mitigation: check what changed recently and roll back, fail over or disable a feature. Metrics, logs and traces narrow down the cause. Once service is stable, I confirm recovery and update users. Afterwards we hold a blameless postmortem and track actions that prevent or shorten a repeat.",
+   "follow_up": "What if there was no recent deployment to roll back?",
+   "id": "bank-27"
+  },
+  {
+   "topic": "Cloud & DevOps",
+   "kind": "technical",
+   "level": 3,
+   "question": "How do you design cloud infrastructure for both reliability and reasonable cost?",
+   "key_points": [
+    {
+     "point": "Set targets such as SLOs",
+     "match": [
+      "slo",
+      "sla",
+      "availability",
+      "target",
+      "rto",
+      "rpo"
+     ]
+    },
+    {
+     "point": "Redundancy across zones",
+     "match": [
+      "zone",
+      "region",
+      "redundan",
+      "failover"
+     ]
+    },
+    {
+     "point": "Autoscale and right-size",
+     "match": [
+      "autoscal",
+      "auto-scal",
+      "right-siz",
+      "rightsiz",
+      "scale"
+     ]
+    },
+    {
+     "point": "Infrastructure as code",
+     "match": [
+      "terraform",
+      "infrastructure as code",
+      "iac"
+     ]
+    },
+    {
+     "point": "Monitor cost and rehearse failure",
+     "match": [
+      "budget",
+      "cost",
+      "chaos",
+      "drill",
+      "backup"
+     ]
+    }
+   ],
+   "hints": [
+    "How much reliability does the business need?",
+    "How do you know your backup works?"
+   ],
+   "model_answer": "I begin with business targets: SLOs, recovery time and acceptable data loss, because each extra nine costs money. For most services, multiple zones with health checks and autoscaling are enough, and multi-region is for the few that need it. Everything is infrastructure as code. I right-size, use commitments for steady load, tag spending and set budget alerts, and I test restores and failover regularly.",
+   "follow_up": "Your cloud bill doubled this month. Where do you look first?",
+   "id": "bank-28"
+  },
+  {
+   "topic": "System design",
+   "kind": "system_design",
+   "level": 1,
+   "question": "What happens when you type a web address into a browser and press Enter?",
+   "key_points": [
+    {
+     "point": "DNS lookup",
+     "match": [
+      "dns"
+     ]
+    },
+    {
+     "point": "Connection with TCP/TLS",
+     "match": [
+      "tcp",
+      "tls",
+      "https",
+      "connection",
+      "handshake"
+     ]
+    },
+    {
+     "point": "Server handles the request",
+     "match": [
+      "server",
+      "request",
+      "response"
+     ]
+    },
+    {
+     "point": "Browser renders HTML, CSS and JS",
+     "match": [
+      "render",
+      "html",
+      "css"
+     ]
+    }
+   ],
+   "hints": [
+    "Go in order: name, connection, request, page.",
+    "How does the browser find the server's address?"
+   ],
+   "model_answer": "The browser checks its cache and resolves the domain to an IP address through DNS. It opens a TCP connection and a TLS session for HTTPS, then sends an HTTP request. A load balancer passes it to a server, which may use a cache or database and returns a response. The browser parses the HTML, loads CSS and JavaScript, and renders the page.",
+   "follow_up": "Where can caching speed this up?",
+   "id": "bank-29"
+  },
+  {
+   "topic": "System design",
+   "kind": "system_design",
+   "level": 2,
+   "question": "Design a URL shortener.",
+   "key_points": [
+    {
+     "point": "Clarify scale and requirements",
+     "match": [
+      "requirement",
+      "scale",
+      "how many",
+      "read-heavy",
+      "traffic",
+      "assum"
+     ]
+    },
+    {
+     "point": "Generate unique short codes",
+     "match": [
+      "base62",
+      "hash",
+      "unique",
+      "counter",
+      "collision"
+     ]
+    },
+    {
+     "point": "Store the mapping",
+     "match": [
+      "database",
+      "store",
+      "key-value",
+      "table"
+     ]
+    },
+    {
+     "point": "Cache for fast redirects",
+     "match": [
+      "cache",
+      "redis",
+      "cdn"
+     ]
+    },
+    {
+     "point": "Expiry, analytics or abuse",
+     "match": [
+      "expir",
+      "analytic",
+      "abuse",
+      "rate"
+     ]
+    }
+   ],
+   "hints": [
+    "Ask about scale before drawing anything.",
+    "Reads vastly outnumber writes. What follows?"
+   ],
+   "model_answer": "I first clarify requirements: volume, expiry, custom aliases, analytics. It is read-heavy. A create endpoint generates a unique ID, encodes it in base62 and stores the mapping in a key-value store. The redirect endpoint checks a cache, falls back to the store and returns a redirect. Stateless servers scale behind a load balancer. Click analytics go through a queue so redirects stay fast, and rate limits with URL checks reduce abuse.",
+   "follow_up": "Would you return a 301 or a 302, and why?",
+   "id": "bank-30"
+  },
+  {
+   "topic": "System design",
+   "kind": "system_design",
+   "level": 2,
+   "question": "Design a notification service that sends email, SMS and push messages.",
+   "key_points": [
+    {
+     "point": "Accept requests and queue them",
+     "match": [
+      "queue",
+      "kafka",
+      "async",
+      "message broker"
+     ]
+    },
+    {
+     "point": "Separate workers per channel",
+     "match": [
+      "worker",
+      "channel",
+      "consumer"
+     ]
+    },
+    {
+     "point": "Retries with dead-letter queue",
+     "match": [
+      "retry",
+      "retries",
+      "dead",
+      "backoff"
+     ]
+    },
+    {
+     "point": "User preferences and rate limits",
+     "match": [
+      "preference",
+      "opt",
+      "rate",
+      "unsubscribe"
+     ]
+    },
+    {
+     "point": "Avoid duplicates and track delivery",
+     "match": [
+      "duplicate",
+      "idempoten",
+      "track",
+      "status",
+      "deliver"
+     ]
+    }
+   ],
+   "hints": [
+    "What should happen when the SMS provider is down?",
+    "How do you avoid sending the same message twice?"
+   ],
+   "model_answer": "An API validates the request, checks user preferences and puts a message on a queue. Separate workers for email, SMS and push consume it, so one slow provider does not block the others. Workers retry with backoff and move persistent failures to a dead-letter queue. Idempotency keys prevent duplicates, rate limits protect users, and delivery events update a status store. Urgent messages use a priority queue.",
+   "follow_up": "How would you send one message to ten million users?",
+   "id": "bank-31"
+  },
+  {
+   "topic": "System design",
+   "kind": "system_design",
+   "level": 2,
+   "question": "How would you add caching to a slow service, and what problems does caching introduce?",
+   "key_points": [
+    {
+     "point": "Pick data that is read often and changes rarely",
+     "match": [
+      "read",
+      "frequent",
+      "rarely",
+      "hot"
+     ]
+    },
+    {
+     "point": "Cache-aside or write-through",
+     "match": [
+      "cache-aside",
+      "cache aside",
+      "write-through",
+      "write through",
+      "miss"
+     ]
+    },
+    {
+     "point": "Invalidation and TTL",
+     "match": [
+      "ttl",
+      "invalidat",
+      "expir",
+      "stale"
+     ]
+    },
+    {
+     "point": "Stampedes and evictions",
+     "match": [
+      "stampede",
+      "evict",
+      "thundering",
+      "lru"
+     ]
+    }
+   ],
+   "hints": [
+    "Which data is safe to serve slightly out of date?",
+    "What happens when a popular key expires?"
+   ],
+   "model_answer": "I measure to find expensive reads that repeat and tolerate slight staleness. I usually start with cache-aside: read the cache, on a miss read the database and store it with a TTL. Problems are stale data, so I invalidate on writes; stampedes when a hot key expires, which I handle with locking or jittered TTLs; and memory limits, so eviction policy matters. The system must still work when the cache is down.",
+   "follow_up": "How would you detect that users are seeing stale data?",
+   "id": "bank-32"
+  },
+  {
+   "topic": "System design",
+   "kind": "system_design",
+   "level": 3,
+   "question": "Design a real-time chat system for millions of users.",
+   "key_points": [
+    {
+     "point": "Persistent connections such as WebSockets",
+     "match": [
+      "websocket",
+      "persistent",
+      "long-lived"
+     ]
+    },
+    {
+     "point": "Route messages between servers",
+     "match": [
+      "pub/sub",
+      "pubsub",
+      "broker",
+      "kafka",
+      "redis",
+      "route",
+      "gateway",
+      "registry"
+     ]
+    },
+    {
+     "point": "Store messages partitioned by conversation",
+     "match": [
+      "partition",
+      "shard",
+      "conversation",
+      "store"
+     ]
+    },
+    {
+     "point": "Ordering, acknowledgement and offline delivery",
+     "match": [
+      "order",
+      "ack",
+      "offline",
+      "sequence"
+     ]
+    },
+    {
+     "point": "Presence and group fan-out",
+     "match": [
+      "presence",
+      "fan-out",
+      "fan out",
+      "group"
+     ]
+    }
+   ],
+   "hints": [
+    "Two users are connected to different servers. How does a message travel?",
+    "What if the recipient is offline?"
+   ],
+   "model_answer": "Clients hold WebSocket connections to gateway servers, and a registry maps users to gateways. A message goes to a chat service, which gives it a sequence number within its conversation, stores it in a database partitioned by conversation and publishes it to the recipients' gateways. Clients acknowledge and fetch gaps after reconnecting; offline users get push notifications. Large groups use fan-out on read, and presence is approximate with heartbeats.",
+   "follow_up": "How do you deploy gateway servers without dropping everyone?",
+   "id": "bank-33"
+  },
+  {
+   "topic": "System design",
+   "kind": "system_design",
+   "level": 3,
+   "question": "Design a customer-support assistant powered by an LLM for a large company.",
+   "key_points": [
+    {
+     "point": "Clarify goals and success metrics",
+     "match": [
+      "metric",
+      "goal",
+      "requirement",
+      "resolution",
+      "deflect"
+     ]
+    },
+    {
+     "point": "Retrieve from company knowledge",
+     "match": [
+      "retriev",
+      "rag",
+      "knowledge",
+      "vector"
+     ]
+    },
+    {
+     "point": "Hand over to humans",
+     "match": [
+      "human",
+      "escalat",
+      "hand"
+     ]
+    },
+    {
+     "point": "Guardrails and privacy",
+     "match": [
+      "guardrail",
+      "pii",
+      "privacy",
+      "permission",
+      "injection"
+     ]
+    },
+    {
+     "point": "Evaluate, monitor and control cost",
+     "match": [
+      "evaluat",
+      "monitor",
+      "cost",
+      "latency",
+      "cache"
+     ]
+    }
+   ],
+   "hints": [
+    "Which questions should it never answer alone?",
+    "How would you measure success in the first month?"
+   ],
+   "model_answer": "I agree scope and metrics first, such as resolution rate and satisfaction. Messages are classified, then relevant help articles and permitted account data are retrieved and passed to the model, which answers with sources. Actions use narrow tools with permission checks. Low confidence, sensitive topics or a frustrated user go to a human with the full context. I redact personal data, defend against prompt injection, evaluate on real tickets, and roll out gradually while watching quality, latency and cost.",
+   "follow_up": "The assistant promised a refund that policy does not allow. What do you change?",
+   "id": "bank-34"
+  },
+  {
+   "topic": "System design",
+   "kind": "system_design",
+   "level": 3,
+   "question": "Design a rate limiter for a public API running on many servers.",
+   "key_points": [
+    {
+     "point": "Choose an algorithm such as token bucket",
+     "match": [
+      "token bucket",
+      "sliding",
+      "fixed window",
+      "leaky"
+     ]
+    },
+    {
+     "point": "Share counters centrally",
+     "match": [
+      "redis",
+      "shared",
+      "central",
+      "distributed"
+     ]
+    },
+    {
+     "point": "Make updates atomic",
+     "match": [
+      "atomic",
+      "lua",
+      "race",
+      "increment"
+     ]
+    },
+    {
+     "point": "Tell clients with 429 and headers",
+     "match": [
+      "429",
+      "header",
+      "retry-after",
+      "retry after"
+     ]
+    },
+    {
+     "point": "Decide behaviour when the store fails",
+     "match": [
+      "fail open",
+      "fail closed",
+      "fail-open",
+      "fail-closed",
+      "fallback",
+      "fails"
+     ]
+    }
+   ],
+   "hints": [
+    "How do ten servers agree on one count?",
+    "What if the counter store goes down?"
+   ],
+   "model_answer": "I use a token bucket per API key, because it permits short bursts while bounding the average. Counters live in Redis and are updated atomically with a script, so concurrent servers do not race. It runs at the gateway. Rejected requests get 429 with Retry-After. If Redis is down, I would usually fail open with a local limit so the API stays available, and fail closed for sensitive endpoints such as login.",
+   "follow_up": "How do you reduce the latency added to each request?",
+   "id": "bank-35"
+  },
+  {
+   "topic": "Behavioural",
+   "kind": "behavioural",
+   "level": 1,
+   "question": "Tell me about yourself and why this role interests you.",
+   "key_points": [
+    {
+     "point": "Sets the scene briefly",
+     "match": [
+      "when i",
+      "at my",
+      "in my",
+      "project",
+      "team",
+      "we were",
+      "last year",
+      "university",
+      "college"
+     ]
+    },
+    {
+     "point": "Relevant skills or experience",
+     "match": [
+      "experience",
+      "skill",
+      "built",
+      "studied",
+      "worked",
+      "degree"
+     ]
+    },
+    {
+     "point": "Reason for this role",
+     "match": [
+      "interested",
+      "excited",
+      "role",
+      "because",
+      "company",
+      "opportunity"
+     ]
+    },
+    {
+     "point": "What you want next",
+     "match": [
+      "want",
+      "goal",
+      "looking",
+      "grow",
+      "next"
+     ]
+    }
+   ],
+   "hints": [
+    "Present, past, future is a simple order.",
+    "Connect one thing you have done to this job."
+   ],
+   "model_answer": "Right now I am finishing a computer science degree, and in my last project I built an API that two student clubs still use. I found I enjoy the part where messy requirements become something dependable. This role interests me because your team works on developer tools and mentors new engineers. I want to grow in backend design, and I can contribute solid Python and a habit of writing things down.",
+   "follow_up": "What would your last teammate say about working with you?",
+   "id": "bank-36"
+  },
+  {
+   "topic": "Behavioural",
+   "kind": "behavioural",
+   "level": 1,
+   "question": "Tell me about a time you had to learn something quickly.",
+   "key_points": [
+    {
+     "point": "Sets the scene briefly",
+     "match": [
+      "when i",
+      "at my",
+      "in my",
+      "project",
+      "team",
+      "we were",
+      "last year",
+      "university",
+      "college"
+     ]
+    },
+    {
+     "point": "Explains what you personally did",
+     "match": [
+      "i decided",
+      "i built",
+      "i asked",
+      "i set",
+      "i wrote",
+      "i spoke",
+      "i talked",
+      "i proposed",
+      "i created",
+      "i started",
+      "i led",
+      "i fixed",
+      "i suggested",
+      "i explained",
+      "i organised",
+      "i organized",
+      "i took",
+      "i made"
+     ]
+    },
+    {
+     "point": "Gives a concrete result",
+     "match": [
+      "result",
+      "percent",
+      "%",
+      "reduced",
+      "increased",
+      "saved",
+      "finished",
+      "delivered",
+      "shipped",
+      "in the end",
+      "within",
+      "to zero",
+      "improved"
+     ]
+    },
+    {
+     "point": "Says what you learned",
+     "match": [
+      "learn",
+      "next time",
+      "since then",
+      "now i",
+      "i now",
+      "realised",
+      "realized",
+      "taught me"
+     ]
+    }
+   ],
+   "hints": [
+    "Situation, task, action, result: spend most of your time on the action.",
+    "What was your method for learning, not just the topic?"
+   ],
+   "model_answer": "In my final-year project our only frontend developer left three weeks before the deadline. I decided to learn enough React to finish the interface. I built one small screen on the first day, then asked an alumnus to review it, and kept a list of gaps to study each evening. We delivered on time with all the core screens. It taught me to learn by building the real thing early rather than finishing a course first.",
+   "follow_up": "What would you do differently next time?",
+   "id": "bank-37"
+  },
+  {
+   "topic": "Behavioural",
+   "kind": "behavioural",
+   "level": 1,
+   "question": "Describe a challenge you faced in a team and how you handled it.",
+   "key_points": [
+    {
+     "point": "Sets the scene briefly",
+     "match": [
+      "when i",
+      "at my",
+      "in my",
+      "project",
+      "team",
+      "we were",
+      "last year",
+      "university",
+      "college"
+     ]
+    },
+    {
+     "point": "Explains what you personally did",
+     "match": [
+      "i decided",
+      "i built",
+      "i asked",
+      "i set",
+      "i wrote",
+      "i spoke",
+      "i talked",
+      "i proposed",
+      "i created",
+      "i started",
+      "i led",
+      "i fixed",
+      "i suggested",
+      "i explained",
+      "i organised",
+      "i organized",
+      "i took",
+      "i made"
+     ]
+    },
+    {
+     "point": "Gives a concrete result",
+     "match": [
+      "result",
+      "percent",
+      "%",
+      "reduced",
+      "increased",
+      "saved",
+      "finished",
+      "delivered",
+      "shipped",
+      "in the end",
+      "within",
+      "to zero",
+      "improved"
+     ]
+    },
+    {
+     "point": "Says what you learned",
+     "match": [
+      "learn",
+      "next time",
+      "since then",
+      "now i",
+      "i now",
+      "realised",
+      "realized",
+      "taught me"
+     ]
+    }
+   ],
+   "hints": [
+    "Situation, task, action, result: spend most of your time on the action.",
+    "Say what you did, not only what the team did."
+   ],
+   "model_answer": "In a four-person project one teammate kept missing deadlines. I spoke to them privately and learned they were stuck on setup but embarrassed to say so. I set up a pairing session and proposed short twice-weekly check-ins. They finished their part, and we delivered two days early. I learned to ask about blockers before assuming a lack of effort.",
+   "follow_up": "What if the conversation had not worked?",
+   "id": "bank-38"
+  },
+  {
+   "topic": "Behavioural",
+   "kind": "behavioural",
+   "level": 2,
+   "question": "Tell me about a time you made a mistake at work. What did you do?",
+   "key_points": [
+    {
+     "point": "Sets the scene briefly",
+     "match": [
+      "when i",
+      "at my",
+      "in my",
+      "project",
+      "team",
+      "we were",
+      "last year",
+      "university",
+      "college"
+     ]
+    },
+    {
+     "point": "Owns the mistake",
+     "match": [
+      "my mistake",
+      "my fault",
+      "i missed",
+      "i forgot",
+      "i broke",
+      "i should",
+      "i deleted",
+      "i caused"
+     ]
+    },
+    {
+     "point": "Explains what you personally did",
+     "match": [
+      "i decided",
+      "i built",
+      "i asked",
+      "i set",
+      "i wrote",
+      "i spoke",
+      "i talked",
+      "i proposed",
+      "i created",
+      "i started",
+      "i led",
+      "i fixed",
+      "i suggested",
+      "i explained",
+      "i organised",
+      "i organized",
+      "i took",
+      "i made"
+     ]
+    },
+    {
+     "point": "Says what you learned",
+     "match": [
+      "learn",
+      "next time",
+      "since then",
+      "now i",
+      "i now",
+      "realised",
+      "realized",
+      "taught me"
+     ]
+    }
+   ],
+   "hints": [
+    "Pick a real mistake, and own it in the first two sentences.",
+    "What changed so that it cannot happen again?"
+   ],
+   "model_answer": "At my last job I ran a migration that locked a large table and took checkout down for eight minutes. It was my mistake: I had tested on a tiny dataset. I told the team at once, rolled back, and explained the impact to support. Then I wrote a checklist and added a CI step that flags locking migrations. We have had no repeat, and I now always test with production-sized data.",
+   "follow_up": "How did your manager react, and how did you rebuild trust?",
+   "id": "bank-39"
+  },
+  {
+   "topic": "Behavioural",
+   "kind": "behavioural",
+   "level": 2,
+   "question": "Describe a disagreement with a colleague about a technical decision.",
+   "key_points": [
+    {
+     "point": "Sets the scene briefly",
+     "match": [
+      "when i",
+      "at my",
+      "in my",
+      "project",
+      "team",
+      "we were",
+      "last year",
+      "university",
+      "college"
+     ]
+    },
+    {
+     "point": "Understood the other view",
+     "match": [
+      "their view",
+      "their point",
+      "concern",
+      "perspective",
+      "listened",
+      "understand",
+      "understood"
+     ]
+    },
+    {
+     "point": "Explains what you personally did",
+     "match": [
+      "i decided",
+      "i built",
+      "i asked",
+      "i set",
+      "i wrote",
+      "i spoke",
+      "i talked",
+      "i proposed",
+      "i created",
+      "i started",
+      "i led",
+      "i fixed",
+      "i suggested",
+      "i explained",
+      "i organised",
+      "i organized",
+      "i took",
+      "i made"
+     ]
+    },
+    {
+     "point": "Gives a concrete result",
+     "match": [
+      "result",
+      "percent",
+      "%",
+      "reduced",
+      "increased",
+      "saved",
+      "finished",
+      "delivered",
+      "shipped",
+      "in the end",
+      "within",
+      "to zero",
+      "improved"
+     ]
+    }
+   ],
+   "hints": [
+    "Situation, task, action, result: spend most of your time on the action.",
+    "Show how the evidence, not volume, settled it."
+   ],
+   "model_answer": "On my team a colleague wanted to adopt a new message broker and I preferred our existing database queue. I asked about their main concern, which was throughput. I proposed a one-day load test with agreed criteria. The existing queue handled four times our peak, so we kept it and wrote down when we would switch. As a result we saved weeks, and the colleague later owned that decision document.",
+   "follow_up": "Tell me about a time you turned out to be wrong.",
+   "id": "bank-40"
+  },
+  {
+   "topic": "Behavioural",
+   "kind": "behavioural",
+   "level": 2,
+   "question": "Tell me about a time you had to deliver with a tight deadline.",
+   "key_points": [
+    {
+     "point": "Sets the scene briefly",
+     "match": [
+      "when i",
+      "at my",
+      "in my",
+      "project",
+      "team",
+      "we were",
+      "last year",
+      "university",
+      "college"
+     ]
+    },
+    {
+     "point": "Prioritised or cut scope",
+     "match": [
+      "priorit",
+      "scope",
+      "cut",
+      "must have",
+      "most important",
+      "essential"
+     ]
+    },
+    {
+     "point": "Explains what you personally did",
+     "match": [
+      "i decided",
+      "i built",
+      "i asked",
+      "i set",
+      "i wrote",
+      "i spoke",
+      "i talked",
+      "i proposed",
+      "i created",
+      "i started",
+      "i led",
+      "i fixed",
+      "i suggested",
+      "i explained",
+      "i organised",
+      "i organized",
+      "i took",
+      "i made"
+     ]
+    },
+    {
+     "point": "Gives a concrete result",
+     "match": [
+      "result",
+      "percent",
+      "%",
+      "reduced",
+      "increased",
+      "saved",
+      "finished",
+      "delivered",
+      "shipped",
+      "in the end",
+      "within",
+      "to zero",
+      "improved"
+     ]
+    }
+   ],
+   "hints": [
+    "What did you choose not to do?",
+    "How did you keep people informed?"
+   ],
+   "model_answer": "In my previous team a customer demo moved forward by two weeks. I set up a call to rank features and we cut scope to the three the customer had asked about. I built the core flow first and sent a short daily status, so there were no surprises. We delivered a day early, and the customer signed. The features we cut turned out not to matter, which made me ask about scope sooner.",
+   "follow_up": "What did you compromise on, and did it come back to bite you?",
+   "id": "bank-41"
+  },
+  {
+   "topic": "Behavioural",
+   "kind": "behavioural",
+   "level": 2,
+   "question": "Tell me about a time you received difficult feedback.",
+   "key_points": [
+    {
+     "point": "Sets the scene briefly",
+     "match": [
+      "when i",
+      "at my",
+      "in my",
+      "project",
+      "team",
+      "we were",
+      "last year",
+      "university",
+      "college"
+     ]
+    },
+    {
+     "point": "States the feedback plainly",
+     "match": [
+      "told me",
+      "feedback",
+      "said that",
+      "said i"
+     ]
+    },
+    {
+     "point": "Explains what you personally did",
+     "match": [
+      "i decided",
+      "i built",
+      "i asked",
+      "i set",
+      "i wrote",
+      "i spoke",
+      "i talked",
+      "i proposed",
+      "i created",
+      "i started",
+      "i led",
+      "i fixed",
+      "i suggested",
+      "i explained",
+      "i organised",
+      "i organized",
+      "i took",
+      "i made"
+     ]
+    },
+    {
+     "point": "Says what you learned",
+     "match": [
+      "learn",
+      "next time",
+      "since then",
+      "now i",
+      "i now",
+      "realised",
+      "realized",
+      "taught me"
+     ]
+    }
+   ],
+   "hints": [
+    "Be specific about what was said.",
+    "How could someone see that you changed?"
+   ],
+   "model_answer": "In my first review at my last job, my manager told me my pull requests were too large to review properly. It stung, because I thought I was being productive. I asked for two examples and started splitting work into changes under 300 lines, each with a short description. Review time dropped from three days to one. I learned that being easy to work with is part of the output.",
+   "follow_up": "What feedback have you disagreed with?",
+   "id": "bank-42"
+  },
+  {
+   "topic": "Behavioural",
+   "kind": "behavioural",
+   "level": 3,
+   "question": "Tell me about a time you led a project through significant uncertainty.",
+   "key_points": [
+    {
+     "point": "Sets the scene briefly",
+     "match": [
+      "when i",
+      "at my",
+      "in my",
+      "project",
+      "team",
+      "we were",
+      "last year",
+      "university",
+      "college"
+     ]
+    },
+    {
+     "point": "Reduced uncertainty deliberately",
+     "match": [
+      "prototype",
+      "experiment",
+      "assumption",
+      "risk",
+      "spike",
+      "unknown",
+      "milestone"
+     ]
+    },
+    {
+     "point": "Explains what you personally did",
+     "match": [
+      "i decided",
+      "i built",
+      "i asked",
+      "i set",
+      "i wrote",
+      "i spoke",
+      "i talked",
+      "i proposed",
+      "i created",
+      "i started",
+      "i led",
+      "i fixed",
+      "i suggested",
+      "i explained",
+      "i organised",
+      "i organized",
+      "i took",
+      "i made"
+     ]
+    },
+    {
+     "point": "Gives a concrete result",
+     "match": [
+      "result",
+      "percent",
+      "%",
+      "reduced",
+      "increased",
+      "saved",
+      "finished",
+      "delivered",
+      "shipped",
+      "in the end",
+      "within",
+      "to zero",
+      "improved"
+     ]
+    },
+    {
+     "point": "Says what you learned",
+     "match": [
+      "learn",
+      "next time",
+      "since then",
+      "now i",
+      "i now",
+      "realised",
+      "realized",
+      "taught me"
+     ]
+    }
+   ],
+   "hints": [
+    "What did you do first to shrink the unknowns?",
+    "How did you keep stakeholders with you?"
+   ],
+   "model_answer": "Last year I led a move to a new billing provider with unclear requirements and a contractual end date. I listed our riskiest assumptions and set two-week milestones to test them, starting with a prototype of refunds. That exposed a gap in the provider's API while we could still negotiate. I wrote a weekly one-page update for finance and legal. We finished a week early with no billing errors. I learned to put the scariest work first.",
+   "follow_up": "Which decision would you make differently now?",
+   "id": "bank-43"
+  },
+  {
+   "topic": "Behavioural",
+   "kind": "behavioural",
+   "level": 3,
+   "question": "How have you influenced a decision without having formal authority?",
+   "key_points": [
+    {
+     "point": "Sets the scene briefly",
+     "match": [
+      "when i",
+      "at my",
+      "in my",
+      "project",
+      "team",
+      "we were",
+      "last year",
+      "university",
+      "college"
+     ]
+    },
+    {
+     "point": "Built support with evidence",
+     "match": [
+      "data",
+      "evidence",
+      "prototype",
+      "metric",
+      "numbers",
+      "showed"
+     ]
+    },
+    {
+     "point": "Explains what you personally did",
+     "match": [
+      "i decided",
+      "i built",
+      "i asked",
+      "i set",
+      "i wrote",
+      "i spoke",
+      "i talked",
+      "i proposed",
+      "i created",
+      "i started",
+      "i led",
+      "i fixed",
+      "i suggested",
+      "i explained",
+      "i organised",
+      "i organized",
+      "i took",
+      "i made"
+     ]
+    },
+    {
+     "point": "Gives a concrete result",
+     "match": [
+      "result",
+      "percent",
+      "%",
+      "reduced",
+      "increased",
+      "saved",
+      "finished",
+      "delivered",
+      "shipped",
+      "in the end",
+      "within",
+      "to zero",
+      "improved"
+     ]
+    }
+   ],
+   "hints": [
+    "Who had to agree, and what did each care about?",
+    "What did you do before the big meeting?"
+   ],
+   "model_answer": "At my last company three teams maintained separate deployment scripts. I had no authority over them, so I gathered data showing 11 failed releases in a quarter came from script differences. I spoke to each lead about what they needed, then built a small shared version with one team. Once it cut their failures to zero, the other two asked to join. Within two months all three had moved over.",
+   "follow_up": "How did you handle the person who stayed opposed?",
+   "id": "bank-44"
+  },
+  {
+   "topic": "Behavioural",
+   "kind": "behavioural",
+   "level": 3,
+   "question": "Tell me about someone you mentored and what changed for them.",
+   "key_points": [
+    {
+     "point": "Sets the scene briefly",
+     "match": [
+      "when i",
+      "at my",
+      "in my",
+      "project",
+      "team",
+      "we were",
+      "last year",
+      "university",
+      "college"
+     ]
+    },
+    {
+     "point": "Understood what they needed",
+     "match": [
+      "goal",
+      "struggl",
+      "needed",
+      "wanted",
+      "confidence",
+      "asked them"
+     ]
+    },
+    {
+     "point": "Explains what you personally did",
+     "match": [
+      "i decided",
+      "i built",
+      "i asked",
+      "i set",
+      "i wrote",
+      "i spoke",
+      "i talked",
+      "i proposed",
+      "i created",
+      "i started",
+      "i led",
+      "i fixed",
+      "i suggested",
+      "i explained",
+      "i organised",
+      "i organized",
+      "i took",
+      "i made"
+     ]
+    },
+    {
+     "point": "Gives a concrete result",
+     "match": [
+      "result",
+      "percent",
+      "%",
+      "reduced",
+      "increased",
+      "saved",
+      "finished",
+      "delivered",
+      "shipped",
+      "in the end",
+      "within",
+      "to zero",
+      "improved"
+     ]
+    },
+    {
+     "point": "Says what you learned",
+     "match": [
+      "learn",
+      "next time",
+      "since then",
+      "now i",
+      "i now",
+      "realised",
+      "realized",
+      "taught me"
+     ]
+    }
+   ],
+   "hints": [
+    "Make it about their growth rather than your advice.",
+    "What could they do afterwards that they could not before?"
+   ],
+   "model_answer": "On my team a junior engineer struggled to speak up in design reviews. I asked what they wanted, and it was to own a feature. I suggested they write a one-page design while I reviewed drafts privately, and I took a back seat in the meeting. They led it well, delivered the feature, and six months later were mentoring an intern. It taught me to give people a stage rather than answers.",
+   "follow_up": "Tell me about a time your mentoring did not work.",
+   "id": "bank-45"
+  }
+ ]
+}

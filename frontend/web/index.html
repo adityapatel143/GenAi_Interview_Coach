@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Interview Coach</title>
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Practise interviews out loud with an AI interviewer that asks follow-up questions and shows you how to improve.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b2a74'/><path d='M9 13v6M14 9v14M19 12v8M24 14v4' stroke='%23f2b51d' stroke-width='2.8' stroke-linecap='round'/></svg>">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // White unless this person has chosen dark. Applied before first paint.
+    try { if (JSON.parse(localStorage.getItem('coach.look')) === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}
+  </script>
+  <script>
+    // If the app cannot start, the usual cause is a browser holding on to an older file.
+    // Fetch fresh copies and reload once; if that does not help, say so instead of
+    // leaving the page empty.
+    (function () {
+      var handled = false;
+      function started() { var v = document.getElementById('view'); return v && v.childElementCount > 0; }
+      function refresh() {
+        var files = performance.getEntriesByType('resource').map(function (r) { return r.name; })
+          .filter(function (u) { return u.indexOf(location.origin) === 0 && /\.(js|css)(\?|$)/.test(u); });
+        return Promise.all(files.map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () {}); }))
+          .then(function () { location.reload(); });
+      }
+      function failed() {
+        if (handled || started()) return;
+        handled = true;
+        var tried = null;
+        try { tried = sessionStorage.getItem('coach.healed'); sessionStorage.setItem('coach.healed', '1'); } catch (e) { tried = '1'; }
+        if (!tried) { refresh(); return; }
+        var view = document.getElementById('view');
+        view.innerHTML = '<div class="page"><h1>The page did not load properly</h1><p class="lede">Check that the server is still running, then try again. Your saved interviews are safe.</p><button class="btn primary" type="button">Try again</button></div>';
+        view.querySelector('button').onclick = refresh;
+      }
+      addEventListener('error', function () { setTimeout(failed, 50); }, true);
+      addEventListener('unhandledrejection', function () { setTimeout(failed, 50); });
+      addEventListener('load', function () { setTimeout(failed, 8000); });
+      addEventListener('coach:started', function () { try { sessionStorage.removeItem('coach.healed'); } catch (e) {} });
+    })();
+  </script>
+</head>
+<body>
+  <header class="top"><div class="wrap">
+    <button class="brand" id="brand" type="button">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 13v6M13 8v16M19 12v8M25 14v4"/></svg>
+      <span>Interview Coach</span>
+    </button>
+    <nav id="nav" aria-label="Main"></nav>
+  </div></header>
+  <main id="view" tabindex="-1"></main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <noscript>This app needs JavaScript.</noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
